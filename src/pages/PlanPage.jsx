@@ -21,7 +21,7 @@ const HINT_LABELS = {
 const SOURCE_LABELS = {
   DO_NEXT:'Next Best Move', MAP:'Change Map', TOOL:'Tool',
   SIMULATOR_BRANCHING:'Simulator · Scenarios', SIMULATOR_ROLEPLAY:'Simulator · Role-play',
-  SIMULATOR_CURVE:'Simulator · Curve', TOOL_INTERACTIVE:'Tool',
+  SIMULATOR_CURVE:'Simulator · Curve', TOOL_INTERACTIVE:'Tool', COACH:'Coach',
 };
 
 const REFLECTION_PROMPT =

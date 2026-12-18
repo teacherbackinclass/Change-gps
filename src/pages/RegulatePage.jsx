@@ -14,35 +14,28 @@ export default function RegulatePage() {
   const reduceMotion   = state.reduceMotion;
   const role           = state.role;
 
-  const [running,    setRunning]    = useState(false);
-  const [phaseIndex, setPhaseIndex] = useState(0);
-  const [remaining,  setRemaining]  = useState(PHASES[0].seconds);
+  const [running, setRunning] = useState(false);
+  // One counter drives everything: seconds elapsed in the 16-second cycle.
+  const [tick, setTick]       = useState(0);
+  const [cycles, setCycles]   = useState(0);
 
-  const phase = useMemo(() => PHASES[phaseIndex], [phaseIndex]);
+  const phaseIndex = Math.floor(tick / 4) % PHASES.length;
+  const phase      = PHASES[phaseIndex];
+  const remaining  = phase.seconds - (tick % 4);
 
-  // countdown timer
   useEffect(() => {
     if (!running) return;
     const timer = setInterval(() => {
-      setRemaining(r => {
-        if (r <= 1) {
-          setPhaseIndex(i => {
-            const next = (i + 1) % PHASES.length;
-            setRemaining(PHASES[next].seconds);
-            return next;
-          });
-          return PHASES[(phaseIndex + 1) % PHASES.length].seconds;
-        }
-        return r - 1;
+      setTick(t => {
+        const next = (t + 1) % 16;
+        if (next === 0) setCycles(c => c + 1);
+        return next;
       });
     }, 1000);
     return () => clearInterval(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [running, phaseIndex]);
+  }, [running]);
 
-  useEffect(() => {
-    setRemaining(PHASES[phaseIndex].seconds);
-  }, [phaseIndex]);
+  const reset = () => { setRunning(false); setTick(0); setCycles(0); };
 
   const orbScale = useMemo(() => {
     if (reduceMotion) return 1;
@@ -87,7 +80,7 @@ export default function RegulatePage() {
               </p>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <button
                 onClick={() => setRunning(r => !r)}
                 className={`px-5 py-3 rounded-xl font-bold flex items-center gap-2 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none ${
@@ -100,6 +93,17 @@ export default function RegulatePage() {
                 {running ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
                 {running ? 'Pause' : 'Start'}
               </button>
+              {(tick > 0 || cycles > 0) && (
+                <button
+                  onClick={reset}
+                  className="px-4 py-3 rounded-xl font-semibold text-slate-600 border border-slate-200 hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none"
+                >
+                  Reset
+                </button>
+              )}
+              {cycles > 0 && (
+                <span className="text-sm text-slate-500">{cycles} round{cycles !== 1 ? 's' : ''} done</span>
+              )}
               {reduceMotion && (
                 <span className="text-xs bg-slate-100 px-2 py-1 rounded-full text-slate-500">
                   Reduced motion
@@ -139,7 +143,7 @@ export default function RegulatePage() {
                   className="absolute inset-8 rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 shadow-xl flex items-center justify-center"
                   style={{
                     transform:  `scale(${orbScale})`,
-                    transition: 'transform 900ms ease-in-out',
+                    transition: 'transform 4s ease-in-out',
                   }}
                 >
                   <div className="text-center">

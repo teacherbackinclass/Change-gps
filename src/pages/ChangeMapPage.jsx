@@ -23,6 +23,9 @@ const bumpyCurve  = (x) => adoptionCurveY(x, TOP, DEPTH);
 const truth2      = (x) => curveY(x, TOP + 20, DEPTH - 40);
 const truth3      = (x) => curveY(x, TOP - 10, DEPTH - 60);
 
+// Phone-width labels for the stage strip.
+const SHORT_STAGE = { STATUS_QUO: 'Status quo', DISRUPTION: 'Disrupt', ADAPTATION: 'Adapt', ADOPTION: 'Adopt', INNOVATION: 'Innovate' };
+
 // ─── guidance table (stage × role) ───────────────────────────────────────────
 
 const GUIDANCE = {
@@ -122,26 +125,6 @@ function Marker({ xN, yVal, dragging }) {
   );
 }
 
-// ─── stage labels ─────────────────────────────────────────────────────────────
-
-function StageLabels() {
-  return (
-    <>
-      {STAGES.map(s => {
-        const cx = ((s.range[0] + s.range[1]) / 2) * W;
-        const y  = mainCurve((s.range[0] + s.range[1]) / 2);
-        return (
-          <g key={s.id}>
-            <text x={cx} y={y - 18} textAnchor="middle" fontSize="11" fontWeight="700" fill="#94a3b8" fontFamily="system-ui">
-              {s.label.toUpperCase()}
-            </text>
-          </g>
-        );
-      })}
-    </>
-  );
-}
-
 // ─── page ─────────────────────────────────────────────────────────────────────
 
 export default function ChangeMapPage() {
@@ -215,13 +198,17 @@ export default function ChangeMapPage() {
   }, [position, viewMode]);
 
   // add to plan
+  // One map entry per stage: saving the same stage again updates it.
+  const mapKey  = `MAP_${stage?.id || 'UNKNOWN'}_${role}`;
+  const isSaved = !!state.savedPlan?.[mapKey];
+
   const handleAddToPlan = () => {
     dispatch({
       type: 'SAVE_PLAN_ITEM',
       payload: {
-        key: `MAP_POSITION_${Date.now()}`,
+        key: mapKey,
         value: {
-          id:        `MAP_POSITION_${Date.now()}`,
+          id:        mapKey,
           title:     `Change Map: ${stage?.label || 'Unknown stage'}`,
           why:       guidance.whatHelps,
           steps:     [guidance.recommendedMove, ...(guidance.supports || [])],
@@ -289,14 +276,13 @@ export default function ChangeMapPage() {
           onPointerUp={handlePointerUp}
           onPointerLeave={handlePointerUp}
           aria-label="Change curve. Use arrow keys to move the marker."
-          role="img"
+          role="group"
         >
           {/* ── Normal view ── */}
           {viewMode === 'NORMAL' && (
             <>
               <path d={MAIN_PATH} fill="none" stroke="#e2e8f0" strokeWidth="14" strokeLinecap="round" />
               <path d={MAIN_PATH} fill="none" stroke="#6366f1" strokeWidth="3" strokeDasharray="8 8" opacity="0.6" />
-              <StageLabels />
             </>
           )}
 
@@ -305,7 +291,6 @@ export default function ChangeMapPage() {
             <>
               <path d={BUMPY_PATH} fill="none" stroke="#e2e8f0" strokeWidth="14" strokeLinecap="round" />
               <path d={BUMPY_PATH} fill="none" stroke="#7c3aed" strokeWidth="3" opacity="0.7" />
-              <StageLabels />
             </>
           )}
 
@@ -315,7 +300,6 @@ export default function ChangeMapPage() {
               <path d={MAIN_PATH}  fill="none" stroke="#6366f1" strokeWidth="3" opacity="0.9" />
               <path d={TRUTH2_PATH} fill="none" stroke="#0ea5e9" strokeWidth="2.5" opacity="0.6" strokeDasharray="6 4" />
               <path d={TRUTH3_PATH} fill="none" stroke="#10b981" strokeWidth="2.5" opacity="0.5" strokeDasharray="3 5" />
-              <StageLabels />
               {/* legend */}
               <g transform="translate(620, 20)">
                 <rect x="0" y="0" width="160" height="68" rx="8" fill="white" opacity="0.92" />
@@ -346,6 +330,27 @@ export default function ChangeMapPage() {
             </g>
           )}
         </svg>
+
+        {/* Stage strip: readable at any screen size, and a tap target for each stage. */}
+        <div className="grid grid-cols-5 border-t border-slate-200 bg-white" role="group" aria-label="Jump to a stage">
+          {STAGES.map(s => {
+            const active = stage?.id === s.id;
+            return (
+              <button
+                key={s.id}
+                onClick={() => { setPosition((s.range[0] + s.range[1]) / 2); setAutoPlaced(false); }}
+                aria-pressed={active}
+                className={`px-1 py-2.5 text-center leading-tight focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500 focus-visible:outline-none ${
+                  active ? 'bg-indigo-50 text-indigo-700' : 'text-slate-600 hover:bg-slate-50'
+                }`}
+              >
+                <span className="sm:hidden block text-xs font-bold">{SHORT_STAGE[s.id]}</span>
+                <span className="hidden sm:block text-xs font-bold uppercase tracking-wide">{s.label}</span>
+                <span className="hidden sm:block text-xs text-slate-500 mt-0.5">{s.verb}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* guidance panel */}
@@ -384,9 +389,10 @@ export default function ChangeMapPage() {
       <div className="flex justify-end">
         <button
           onClick={handleAddToPlan}
-          className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 text-white font-semibold text-sm hover:bg-indigo-700 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none"
+          disabled={isSaved}
+          className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 text-white font-semibold text-sm hover:bg-indigo-700 disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none"
         >
-          <Plus className="w-4 h-4" /> Save to Plan
+          <Plus className="w-4 h-4" /> {isSaved ? `${stage?.label} saved to plan` : 'Save to Plan'}
         </button>
       </div>
     </div>

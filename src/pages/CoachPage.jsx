@@ -27,8 +27,14 @@ export default function CoachPage() {
     );
     if (!q) return roleFiltered.slice(0, 8);
     const scored = roleFiltered.map(it => {
-      const haystack = `${it.title} ${it.summary} ${(it.citations || []).map(c => c.title).join(' ')}`.toLowerCase();
-      const score = q.split(' ').filter(Boolean).reduce((s, word) => s + (haystack.includes(word) ? 1 : 0), 0);
+      const haystack = `${it.title} ${it.summary} ${(it.keywords || []).join(' ')} ${(it.citations || []).map(c => c.title).join(' ')}`.toLowerCase();
+      // Whole phrase or keyword hits count most; short filler words are ignored.
+      const keywordHit = (it.keywords || []).some(k => k.includes(q) || q.includes(k));
+      const words = q.split(/\s+/).filter(w => w.length >= 3);
+      const score =
+        (haystack.includes(q) ? 3 : 0) +
+        (keywordHit ? 3 : 0) +
+        words.reduce((s, w) => s + (haystack.includes(w) ? 1 : 0), 0);
       return { ...it, _score: score };
     }).filter(it => it._score > 0).sort((a, b) => b._score - a._score);
     return scored.slice(0, 6);
@@ -44,11 +50,23 @@ export default function CoachPage() {
           Deterministic retrieval from curated sources only. Every result cites its source.
         </p>
 
+        <div className="mt-5 flex flex-wrap gap-2" aria-label="Suggested searches">
+          {['resistance', 'overwhelmed', 'transition', 'speak up', 'quick wins'].map(s => (
+            <button
+              key={s}
+              onClick={() => setQuery(s)}
+              className="px-3 py-1 rounded-full text-xs font-semibold border border-slate-200 bg-white text-slate-600 hover:border-indigo-300 hover:text-indigo-700 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none"
+            >
+              {s}
+            </button>
+          ))}
+        </div>
+
         <input
           value={query}
           onChange={e => setQuery(e.target.value)}
           placeholder="Search (e.g., resistance, communication, adoption)"
-          className="w-full mt-5 p-4 rounded-xl border border-slate-300 bg-slate-50 text-sm focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 focus:outline-none"
+          className="w-full mt-3 p-4 rounded-xl border border-slate-300 bg-slate-50 text-sm focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 focus:outline-none"
           aria-label="Search the coach library"
         />
 
@@ -113,7 +131,7 @@ export default function CoachPage() {
           )}
           {!query.trim() && items.length === 0 && (
             <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-500 text-sm">
-              Library is loading or empty. Try reloading config.
+              The library is empty. Add items to src/data/coach_library_seed.json.
             </div>
           )}
         </div>

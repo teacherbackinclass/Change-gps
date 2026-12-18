@@ -4,65 +4,72 @@
 
 body {
   margin: 0;
+  background: #f8fafc;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
-/* ── print styles ────────────────────────────────────────────────────────── */
-@media print {
-  /* hide chrome */
-  header,
-  nav,
-  .print\:hidden {
-    display: none !important;
-  }
-
-  body {
-    background: white;
-    color: black;
-    font-size: 12pt;
-  }
-
-  #plan-printable {
-    max-width: 100%;
-    padding: 0;
-  }
-
-  /* ensure cards stay on page */
-  .rounded-2xl,
-  .rounded-xl {
-    break-inside: avoid;
-    page-break-inside: avoid;
-  }
-
-  /* reset bg colours so ink-saving browsers show content */
-  [class*="bg-indigo"],
-  [class*="bg-teal"],
-  [class*="bg-violet"],
-  [class*="bg-amber"],
-  [class*="bg-rose"],
-  [class*="bg-sky"],
-  [class*="bg-slate-50"] {
-    background: #f8fafc !important;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
-  }
-
-  a::after {
-    content: " (" attr(href) ")";
-    font-size: 9pt;
-    color: #64748b;
-  }
+/* Page entrance */
+@keyframes cgps-fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: none; }
 }
+.animate-in { animation: cgps-fade-in 220ms ease-out both; }
 
-/* ── reduced-motion base ─────────────────────────────────────────────────── */
+/* ── reduced motion: OS setting or in-app toggle ─────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+html.reduce-motion *,
+html.reduce-motion *::before,
+html.reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* ── high contrast ───────────────────────────────────────────────────────── */
+html.hc body { background: #ffffff; }
+html.hc .text-slate-300,
+html.hc .text-slate-400,
+html.hc .text-slate-500 { color: #334155 !important; }
+html.hc .text-slate-600,
+html.hc .text-slate-700 { color: #0f172a !important; }
+html.hc .border-slate-100,
+html.hc .border-slate-200 { border-color: #475569 !important; }
+html.hc .border-slate-300 { border-color: #1e293b !important; }
+html.hc .bg-slate-50,
+html.hc .bg-slate-100 { background-color: #ffffff !important; }
+html.hc .bg-white\/90,
+html.hc .bg-white\/95 { background-color: #ffffff !important; backdrop-filter: none !important; }
+html.hc *:focus-visible { outline: 3px solid #000 !important; outline-offset: 2px; }
+
+/* ── print (Plan export) ─────────────────────────────────────────────────── */
+@media print {
+  header, nav, .print\:hidden { display: none !important; }
+
+  body { background: white; color: black; font-size: 12pt; }
+
+  /* let the page flow onto multiple sheets */
+  .h-dvh { height: auto !important; }
+  main { overflow: visible !important; padding: 0 !important; }
+
+  #plan-printable { max-width: 100%; margin: 0; }
+
+  .rounded-2xl, .rounded-xl { break-inside: avoid; page-break-inside: avoid; }
+
+  [class*="bg-indigo"], [class*="bg-teal"], [class*="bg-violet"],
+  [class*="bg-amber"], [class*="bg-rose"], [class*="bg-sky"], [class*="bg-slate-50"] {
+    background: #f8fafc !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 9pt; color: #64748b; }
 }

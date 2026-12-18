@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, Plus } from 'lucide-react';
 import { useAppState } from '../components/AppState';
@@ -105,7 +105,7 @@ const HINT_BANNER = {
 
 export default function DoNextPage() {
   const { state, dispatch } = useAppState();
-  const [saved, setSaved]   = useState(false);
+  const hasDiagnosis        = !!state.currentDiagnosis;
 
   const role    = state.role;
   const barrier = state.currentDiagnosis?.input_echo?.signals?.barrier_tag || 'AWARENESS';
@@ -114,6 +114,7 @@ export default function DoNextPage() {
   const rec = useMemo(() => MOVES[barrier] || MOVES.AWARENESS, [barrier]);
 
   const framing = rec.role_framing?.[role] || '';
+  const saved   = !!state.savedPlan?.[rec.id];
 
   const handleSave = () => {
     dispatch({
@@ -132,13 +133,20 @@ export default function DoNextPage() {
         },
       },
     });
-    setSaved(true);
   };
 
   const banner = HINT_BANNER[hint];
 
   return (
     <div className="max-w-3xl mx-auto mt-6 space-y-4 animate-in">
+      {!hasDiagnosis && (
+        <div className="p-4 rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-900 text-sm flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="font-semibold">This is a general starting move.</span>
+          <span>For a move that fits your situation,</span>
+          <Link to="/diagnose" className="underline font-semibold">take the 1-minute Diagnose</Link>.
+        </div>
+      )}
+
       {/* route-hint banner */}
       {banner && (
         <div className={`p-4 rounded-xl border ${banner.color} text-sm font-medium flex flex-wrap items-center gap-2`}>
@@ -152,7 +160,7 @@ export default function DoNextPage() {
 
       <div className="bg-white p-6 md:p-8 rounded-2xl border border-slate-200 shadow-sm">
         <div className="text-xs font-bold text-indigo-600 uppercase tracking-widest mb-1">
-          Barrier: {barrier.charAt(0) + barrier.slice(1).toLowerCase()}
+          {hasDiagnosis ? `Barrier: ${barrier.charAt(0) + barrier.slice(1).toLowerCase()}` : "Starting point"}
         </div>
         <h1 className="text-2xl font-bold text-slate-900">Next Best Move</h1>
         <p className="text-slate-500 mt-1 text-sm">One move. Three steps. Start today.</p>

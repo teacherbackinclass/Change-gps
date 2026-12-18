@@ -1,88 +1,35 @@
-async function fetchJson(url, { timeoutMs = 8000 } = {}) {
-  const ctrl = new AbortController();
-  const id = setTimeout(() => ctrl.abort(), timeoutMs);
-  try {
-    const res = await fetch(url, { signal: ctrl.signal, cache: 'no-store' });
-    if (!res.ok) throw new Error(`Fetch failed ${res.status}: ${url}`);
-    return await res.json();
-  } finally {
-    clearTimeout(id);
-  }
+// Configs are bundled into the app at build time, so nothing is fetched at
+// runtime and the app works on any static host (GitHub Pages, Netlify, a
+// subfolder, or straight from the dist/ folder).
+import diagnose from '../data/01_diagnose_module_config.json';
+import uiBase from '../data/02_ui_base_config.json';
+import uiTools from '../data/03_ui_tools_and_scripts_config.json';
+import uiShared from '../data/04_ui_shared_mirrored_template_config.json';
+import toolsTopics from '../data/tools_topics_seed.json';
+import coachLibrary from '../data/coach_library_seed.json';
+
+function validate(cfg) {
+  const problems = [];
+  if (!cfg.ui.global_layout?.navigation?.items?.length) problems.push('02_ui_base_config.json has no navigation items');
+  if (!cfg.ui.templates?.TPL_MIRRORED_ROLE_TOPIC_PAGE) problems.push('04_ui_shared_mirrored_template_config.json is missing TPL_MIRRORED_ROLE_TOPIC_PAGE');
+  if (!Array.isArray(cfg.logic.diagnose?.modules)) problems.push('01_diagnose_module_config.json has no modules[]');
+  if (!Array.isArray(cfg.content.toolsTopics?.topics)) problems.push('tools_topics_seed.json has no topics[]');
+  if (!Array.isArray(cfg.content.coachLibrary?.items)) problems.push('coach_library_seed.json has no items[]');
+  if (problems.length) throw new Error(problems.join('\n'));
 }
 
-function deepMerge(a, b) {
-  if (Array.isArray(a) && Array.isArray(b)) return [...a, ...b];
-  if (a && typeof a === 'object' && b && typeof b === 'object') {
-    const out = { ...a };
-    for (const k of Object.keys(b)) {
-      out[k] = k in out ? deepMerge(out[k], b[k]) : b[k];
-    }
-    return out;
-  }
-  return b ?? a;
-}
-
-function normalizeConfig(cfg) {
-  // Fix mojibake if present
-  const tpl = cfg.ui?.templates?.TPL_MIRRORED_ROLE_TOPIC_PAGE;
-  if (tpl?.bridge_banner?.fallbacks?.INDIVIDUAL) {
-    tpl.bridge_banner.fallbacks.INDIVIDUAL = tpl.bridge_banner.fallbacks.INDIVIDUAL
-      .replace('arenâ€™t', 'aren’t');
-  }
-
-  // Alias rerender block name to match template naming
-  const rerender = cfg.ui?.global_layout?.top_bar?.role_toggle?.behavior?.rerender_on_toggle;
-  if (Array.isArray(rerender)) {
-    cfg.ui.global_layout.top_bar.role_toggle.behavior.rerender_on_toggle =
-      rerender.map(x => (x === 'role_specific_tools_actions' ? 'role_specific_actions' : x));
-  }
-
-  // Fix ZONES_OF_CHANGE mapping keys if needed
-  const zones = cfg.logic?.diagnose?.modules?.find(m => m.id === 'ZONES_OF_CHANGE');
-  if (zones?.scoring?.mapping) {
-    const m = zones.scoring.mapping;
-    if (m.Z1 && !m.ZONE_Z1) { m.ZONE_Z1 = m.Z1; delete m.Z1; }
-    if (m.Z2 && !m.ZONE_Z2) { m.ZONE_Z2 = m.Z2; delete m.Z2; }
-    if (m.Z4 && !m.ZONE_Z4) { m.ZONE_Z4 = m.Z4; delete m.Z4; }
-  }
-
-  return cfg;
-}
-
-function validateMinimal(cfg) {
-  const nav = cfg.ui?.global_layout?.navigation?.items;
-  if (!Array.isArray(nav) || nav.length === 0) throw new Error('Missing nav items in ui base config');
-  const tpl = cfg.ui?.templates?.TPL_MIRRORED_ROLE_TOPIC_PAGE;
-  if (!tpl) throw new Error('Missing template: TPL_MIRRORED_ROLE_TOPIC_PAGE');
-  if (!Array.isArray(cfg.logic?.diagnose?.modules)) throw new Error('Missing diagnose modules[]');
-}
-
-export async function loadRuntimeConfig() {
-  const manifest = await fetchJson('/configs/manifest.json');
-  const files = manifest.files;
-
-  const [uiBase, uiTools, uiShared, diagnose, toolsTopics, coachLibrary] = await Promise.all([
-    fetchJson(files.ui_base),
-    fetchJson(files.ui_tools),
-    fetchJson(files.ui_shared),
-    fetchJson(files.diagnose_logic),
-    fetchJson(files.tools_topics),
-    fetchJson(files.coach_library)
-  ]);
-
-  const merged = {
-    meta: { manifest },
-    ui: deepMerge(uiBase, {
+export function loadConfig() {
+  const cfg = {
+    ui: {
+      ...uiBase,
       templates: uiShared.templates || {},
-      pages: [ ...(uiBase.pages || []), ...(uiTools.pages || []) ],
+      pages: [...(uiBase.pages || []), ...(uiTools.pages || [])],
       applies_to_routes: uiShared.applies_to_routes || [],
-      route_bindings: uiShared.route_bindings || {}
-    }),
+      route_bindings: uiShared.route_bindings || {},
+    },
     logic: { diagnose },
-    content: { toolsTopics, coachLibrary }
+    content: { toolsTopics, coachLibrary },
   };
-
-  const normalized = normalizeConfig(merged);
-  validateMinimal(normalized);
-  return normalized;
+  validate(cfg);
+  return cfg;
 }

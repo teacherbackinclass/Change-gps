@@ -1,50 +1,28 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { loadRuntimeConfig } from './loadConfig';
+import React, { createContext, useContext, useMemo } from 'react';
+import { loadConfig } from './loadConfig';
 
 const ConfigContext = createContext(null);
 
+let cached = null;
+let loadError = null;
+try {
+  cached = loadConfig();
+} catch (e) {
+  loadError = e;
+}
+
 export function ConfigProvider({ children }) {
-  const [config, setConfig] = useState(null);
-  const [error, setError] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const value = useMemo(() => ({ config: cached }), []);
 
-  const reload = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const next = await loadRuntimeConfig();
-      setConfig(next);
-    } catch (e) {
-      console.error(e);
-      setError(e);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    reload();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const value = useMemo(() => ({ config, reload, loading, error }), [config, loading, error]);
-
-  if (error) {
+  if (loadError) {
     return (
       <div className="min-h-screen flex items-center justify-center p-6 bg-slate-50">
         <div className="max-w-lg w-full bg-white border border-slate-200 rounded-2xl p-6">
-          <h1 className="text-xl font-bold text-slate-900">Config failed to load</h1>
-          <p className="text-slate-600 mt-2">Check <code className="bg-slate-100 px-1 rounded">/public/configs</code> and <code className="bg-slate-100 px-1 rounded">manifest.json</code>.</p>
-          <pre className="mt-4 text-xs bg-slate-50 border rounded-lg p-3 overflow-auto">{String(error?.message || error)}</pre>
-          <button onClick={reload} className="mt-4 px-4 py-2 rounded-lg bg-indigo-600 text-white font-semibold">Retry</button>
+          <h1 className="text-xl font-bold text-slate-900">Content files have a problem</h1>
+          <p className="text-slate-600 mt-2">Check the JSON files in <code className="bg-slate-100 px-1 rounded">src/data</code>.</p>
+          <pre className="mt-4 text-xs bg-slate-50 border rounded-lg p-3 overflow-auto whitespace-pre-wrap">{String(loadError.message)}</pre>
         </div>
       </div>
-    );
-  }
-
-  if (loading || !config) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 text-slate-600">Loading config…</div>
     );
   }
 
