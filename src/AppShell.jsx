@@ -5,6 +5,7 @@ import { useConfig } from './ConfigContext.jsx';
 import { useAppState } from './AppState.jsx';
 import { FOCUS } from './components/ui.jsx';
 import { ROLE_LABELS } from './lib/labels.js';
+import { hasUnsavedWork } from './lib/planProgress.js';
 import DiagnosePage from './pages/DiagnosePage.jsx';
 import DoNextPage from './pages/DoNextPage.jsx';
 import ChangeMapPage from './pages/ChangeMapPage.jsx';
@@ -79,6 +80,52 @@ function ReduceMotionToggle() {
   );
 }
 
+// Saving is off by default, so a refresh or closed tab erases everything.
+// Once there is something to lose, say so, offer to keep it, and ask the
+// browser to confirm before the page unloads.
+function SaveReminder() {
+  const { state, dispatch } = useAppState();
+  const atRisk = hasUnsavedWork(state);
+  const [dismissed, setDismissed] = useState(false);
+  const [justSaved, setJustSaved] = useState(false);
+
+  useEffect(() => {
+    if (!atRisk) return undefined;
+    const onBeforeUnload = (e) => { e.preventDefault(); e.returnValue = ''; };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [atRisk]);
+
+  if (justSaved && state.hasProfile) {
+    return (
+      <div className="no-print border-b border-teal-200 bg-teal-50" role="status">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2 text-sm text-teal-900">
+          <span>Saved on this device. Your plan and diagnosis will be here next time. You can turn this off on the Plan page.</span>
+          <button type="button" onClick={() => setJustSaved(false)} className={`rounded px-2 py-1 font-semibold underline ${FOCUS}`}>OK</button>
+        </div>
+      </div>
+    );
+  }
+  if (!atRisk || dismissed) return null;
+  return (
+    <div className="no-print border-b border-amber-200 bg-amber-50" role="region" aria-label="Unsaved work" data-testid="save-reminder">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2 text-sm text-amber-900">
+        <span><span className="font-semibold">Your work isn't saved yet.</span> Refreshing or closing this tab will erase your diagnosis and plan.</span>
+        <div className="flex gap-2">
+          <button type="button" onClick={() => { dispatch({ type: 'SET_PROFILE_ENABLED', enabled: true }); setJustSaved(true); }}
+            className={`rounded-lg bg-amber-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-800 sm:text-sm ${FOCUS}`}>
+            Save on this device
+          </button>
+          <button type="button" onClick={() => setDismissed(true)}
+            className={`rounded-lg px-3 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-100 sm:text-sm ${FOCUS}`}>
+            Not now
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function NavItems({ items, compact = false }) {
   return items.map((item) => {
     const Icon = ICONS[item.icon] ?? Circle;
@@ -142,6 +189,7 @@ function Layout() {
         <nav aria-label="Main" className="flex gap-1 overflow-x-auto px-4 pb-2 md:hidden">
           <NavItems items={items} compact />
         </nav>
+        <SaveReminder />
       </header>
       <div className="sr-only" aria-live="polite" role="status">{announcement}</div>
       <div className="mx-auto flex max-w-7xl gap-6 px-4 py-6">

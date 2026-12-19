@@ -5,7 +5,8 @@ import { useConfig } from '../ConfigContext.jsx';
 import { useAppState } from '../AppState.jsx';
 import { scoreDiagnose, scoreQuick } from '../lib/diagnoseEngine.js';
 import { doNextFraming } from '../lib/doNextFraming.js';
-import { BARRIER_LABELS, BRIDGES_LABELS, ZONE_LABELS, label } from '../lib/labels.js';
+import { BARRIER_LABELS, BRIDGES_LABELS, ROUTE_LABELS, ZONE_LABELS, label } from '../lib/labels.js';
+import { historyRow, historyTrend } from '../lib/planProgress.js';
 import { Button, Card, FOCUS, LinkButton, PageHeader, RouteHintBanner, SectionLabel } from '../components/ui.jsx';
 
 const LIKERT_LABELS = ['Strongly disagree', 'Disagree', 'Neutral', 'Agree', 'Strongly agree'];
@@ -164,7 +165,54 @@ function FullRead({ modules, threshold, onDone, onBack }) {
   );
 }
 
-export function ResultSummary({ diagnosis }) {
+const TREND_STYLES = { FORWARD: 'border-teal-200 bg-teal-50 text-teal-900', BACK: 'border-amber-200 bg-amber-50 text-amber-900', SAME: 'border-slate-200 bg-slate-50 text-slate-800' };
+
+function TrendNote({ trend }) {
+  if (!trend) return null;
+  return (
+    <div className={`mt-4 rounded-xl border p-3 text-sm ${TREND_STYLES[trend.direction]}`} data-testid="trend">
+      <p><span className="font-semibold">Since {trend.since ? formatStamp(trend.since) : 'last time'}:</span> {trend.text}</p>
+    </div>
+  );
+}
+
+const formatStamp = (iso) => new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+
+function History({ history, onView }) {
+  if (!history.length) return null;
+  return (
+    <Card className="mt-6">
+      <SectionLabel as="h2">Your diagnosis history</SectionLabel>
+      <p className="mt-1 text-sm text-slate-700">Run a check every week or two to see how you're moving through the change.</p>
+      <TrendNote trend={historyTrend(history)} />
+      <div className="mt-4 overflow-x-auto">
+        <table className="w-full text-left text-sm">
+          <caption className="sr-only">Past diagnoses, newest first</caption>
+          <thead className="text-xs uppercase tracking-wide text-slate-500">
+            <tr><th scope="col" className="py-1 pr-3">Date</th><th scope="col" className="py-1 pr-3">Type</th><th scope="col" className="py-1 pr-3">Barrier</th><th scope="col" className="py-1 pr-3">Zone</th><th scope="col" className="py-1 pr-3">Capacity</th><th scope="col" className="py-1"><span className="sr-only">Actions</span></th></tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100 text-slate-700">
+            {history.map((d, i) => {
+              const r = historyRow(d);
+              return (
+                <tr key={r.saved_at ?? i}>
+                  <th scope="row" className="py-2 pr-3 font-semibold text-slate-900">{r.saved_at ? formatStamp(r.saved_at) : '—'}{i === 0 && <span className="ml-1 text-xs font-normal text-slate-500">(latest)</span>}</th>
+                  <td className="py-2 pr-3">{r.mode === 'QUICK' ? 'Quick' : 'Full'}</td>
+                  <td className="py-2 pr-3">{r.barrier}</td>
+                  <td className="py-2 pr-3">{label(ZONE_LABELS, r.zone)}</td>
+                  <td className="py-2 pr-3">{label(ROUTE_LABELS, r.route)}</td>
+                  <td className="py-2 text-right"><button type="button" onClick={() => onView(d, i)} className={`font-semibold text-indigo-700 underline ${FOCUS}`}>View</button></td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </Card>
+  );
+}
+
+export function ResultSummary({ diagnosis, trend = null }) {
   const w = diagnosis.coach.where_you_likely_are;
   const framing = doNextFraming(diagnosis);
   const lenses = [
@@ -192,6 +240,7 @@ export function ResultSummary({ diagnosis }) {
             <p className="mt-1">{framing.body}</p>
           </div>
         )}
+        <TrendNote trend={trend} />
         <p className="mt-4 text-sm text-slate-700">{w.confidence_note}</p>
         <div className="mt-5 flex flex-wrap gap-2">
           <LinkButton to="/do-next" variant="primary">See my next best move</LinkButton>
@@ -208,6 +257,7 @@ export default function DiagnosePage() {
   const navigate = useNavigate();
   const [mode, setMode] = useState(null);
   const [result, setResult] = useState(null);
+  const [resultIndex, setResultIndex] = useState(0); // position in history; trend only for the latest
   const logic = config.diagnose_logic;
   const modules = useMemo(() => logic.modules, [logic]);
 
@@ -215,6 +265,7 @@ export default function DiagnosePage() {
     const d = scoreDiagnose(responses, state.role, 'FULL');
     dispatch({ type: 'SAVE_DIAGNOSIS', diagnosis: d });
     setResult(d);
+    setResultIndex(0);
     setMode('DONE');
   };
   const finishQuick = (answers) => {
@@ -230,16 +281,18 @@ export default function DiagnosePage() {
           <ModeSelector onPick={setMode} />
           {state.currentDiagnosis && (
             <p className="mt-4 text-sm text-slate-600">
-              You have a saved diagnosis. <button type="button" className={`font-semibold text-indigo-700 underline ${FOCUS}`} onClick={() => { setResult(state.currentDiagnosis); setMode('DONE'); }}>View last result</button>
+              You have a saved diagnosis. <button type="button" className={`font-semibold text-indigo-700 underline ${FOCUS}`} onClick={() => { setResult(state.currentDiagnosis); setResultIndex(0); setMode('DONE'); }}>View last result</button>
             </p>
           )}
+          <History history={state.diagnoseHistory} onView={(d, i) => { setResult(d); setResultIndex(i); setMode('DONE'); }} />
         </>
       )}
       {mode === 'QUICK' && <QuickCheck items={logic.quick_check.items} onDone={finishQuick} onBack={() => setMode(null)} />}
       {mode === 'FULL' && <FullRead modules={modules} threshold={logic.completion_threshold ?? 0.7} onDone={finishFull} onBack={() => setMode(null)} />}
       {mode === 'DONE' && result && (
         <>
-          <ResultSummary diagnosis={result} />
+          {resultIndex > 0 && result.saved_at && <p className="mb-3 text-sm text-slate-600">Showing your diagnosis from {formatStamp(result.saved_at)}.</p>}
+          <ResultSummary diagnosis={result} trend={resultIndex === 0 ? historyTrend(state.diagnoseHistory) : null} />
           <Button variant="ghost" className="mt-4" onClick={() => { setResult(null); setMode(null); }}>Start again</Button>
         </>
       )}

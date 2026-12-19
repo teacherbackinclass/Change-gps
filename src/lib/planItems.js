@@ -62,6 +62,10 @@ function cleanItem(raw) {
     steps: Array.isArray(raw.steps) ? raw.steps.map(str).filter(Boolean).slice(0, 50) : [],
   };
   if (typeof raw.saved_at === 'string' && !Number.isNaN(Date.parse(raw.saved_at))) item.saved_at = raw.saved_at;
+  if (raw.done === true) {
+    item.done = true;
+    if (typeof raw.done_at === 'string' && !Number.isNaN(Date.parse(raw.done_at))) item.done_at = raw.done_at;
+  }
   if (raw.snapshot && typeof raw.snapshot === 'object' && typeof raw.snapshot.tool === 'string' && raw.snapshot.data && typeof raw.snapshot.data === 'object') {
     item.snapshot = { tool: raw.snapshot.tool, slug: str(raw.snapshot.slug), version: raw.snapshot.version, data: raw.snapshot.data };
   }
