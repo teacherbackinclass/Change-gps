@@ -19,6 +19,24 @@ const TRUTH_CURVES = [
   { fn: opportunityY, cls: 'stroke-teal-500', label: 'New opportunity emerging' },
 ];
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
+export const ANNOUNCE_DELAY_MS = 600;
+
+// Announce the stage only after movement settles, and only if it changed, so
+// fast arrow-key presses or drags do not flood screen readers. The slider's
+// own aria-valuetext still gives instant per-key feedback.
+function useSettledAnnouncement(stageLabel, delay = ANNOUNCE_DELAY_MS) {
+  const [message, setMessage] = useState('');
+  const last = useRef(stageLabel);
+  useEffect(() => {
+    if (stageLabel === last.current) return undefined;
+    const t = setTimeout(() => {
+      last.current = stageLabel;
+      setMessage(`Now at ${stageLabel}. Guidance updated below.`);
+    }, delay);
+    return () => clearTimeout(t);
+  }, [stageLabel, delay]);
+  return message;
+}
 
 export default function ChangeMapPage() {
   const { state, dispatch } = useAppState();
@@ -35,6 +53,7 @@ export default function ChangeMapPage() {
   const fn = view === 'ADOPTION' ? adoptionCurveY : curveY;
   const stage = stageFromPosition(x);
   const g = MAP_GUIDANCE[stage.id][state.role];
+  const announcement = useSettledAnnouncement(`${stage.label}, ${stage.verb}`);
 
   const xFromEvent = (e) => {
     const rect = svgRef.current.getBoundingClientRect();
@@ -83,7 +102,7 @@ export default function ChangeMapPage() {
       </PageHeader>
 
       <Card className="p-3 sm:p-5">
-        <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} className="h-auto w-full touch-none select-none" role="img" aria-label={`Change curve. Marker at ${stage.label}.`}
+        <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} className="h-auto w-full touch-none select-none" role="group" aria-label="Change curve"
           onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>
           {STAGES.map((s, i) => (
             <g key={s.id}>
@@ -126,7 +145,8 @@ export default function ChangeMapPage() {
         {view === 'ADOPTION' && <p className="mt-3 text-xs text-slate-600">Real adoption is bumpy. Dips are normal, not failure.</p>}
       </Card>
 
-      <Card className="mt-5" aria-live="polite">
+      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">{announcement}</div>
+      <Card className="mt-5">
         <SectionLabel>You are here</SectionLabel>
         <h2 className="mt-1 text-xl font-bold text-slate-900">{stage.label} <span className="text-indigo-600">· {stage.verb}</span></h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-3">

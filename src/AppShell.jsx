@@ -110,6 +110,17 @@ function Layout() {
     { value: 'PEOPLE_LEADER', label: 'People Leader' },
   ];
 
+  // On route change, move focus to <main> so keyboard and screen reader users
+  // start at the new page's content rather than on the nav link they used.
+  const { pathname } = useLocation();
+  const mainRef = useRef(null);
+  const firstPath = useRef(true);
+  useEffect(() => {
+    if (firstPath.current) { firstPath.current = false; return; }
+    mainRef.current?.focus({ preventScroll: true });
+    window.scrollTo?.(0, 0);
+  }, [pathname]);
+
   const [announcement, setAnnouncement] = useState('');
   const firstRole = useRef(true);
   useEffect(() => {
@@ -139,7 +150,7 @@ function Layout() {
             <NavItems items={items} />
           </nav>
         </aside>
-        <main id="main" className="min-w-0 flex-1" tabIndex={-1}>
+        <main id="main" ref={mainRef} className="min-w-0 flex-1 focus:outline-none" tabIndex={-1}>
           <Routes>
             <Route path="/" element={<Navigate to="/diagnose" replace />} />
             <Route path="/diagnose" element={<DiagnosePage />} />

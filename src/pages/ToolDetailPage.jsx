@@ -53,7 +53,7 @@ export default function ToolDetailPage() {
       )}
 
       {Tool ? (
-        <Tool topic={topic} />
+        <Tool key={topic.slug} topic={topic} />
       ) : (
         <>
           {actions.length > 0 && (

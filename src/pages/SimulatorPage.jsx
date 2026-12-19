@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Send } from 'lucide-react';
 import { useAppState } from '../AppState.jsx';
 import { CURVE_DECISIONS, ROLEPLAY_DEFAULT, ROLEPLAY_PATTERNS, SCENARIOS } from '../data/simulator.js';
+import { debriefChoice, debriefRun } from '../lib/simDebrief.js';
 import { Button, Card, FOCUS, PageHeader, SavedNote, SectionLabel } from '../components/ui.jsx';
 
 const TABS = [
@@ -16,6 +18,29 @@ const FEEDBACK_STYLE = {
   1: { cls: 'border-rose-200 bg-rose-50 text-rose-900', tag: 'Reconsider' },
 };
 
+function Debrief({ debrief }) {
+  if (debrief.needsDiagnosis) {
+    return (
+      <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
+        <p className="font-bold text-slate-900">Debrief</p>
+        <p className="mt-1">
+          <Link to="/diagnose" className={`font-semibold text-indigo-700 underline ${FOCUS}`}>Run a Quick Check</Link> and this debrief will tie your choice to your own barrier and load.
+        </p>
+      </div>
+    );
+  }
+  return (
+    <div className="mt-4 rounded-xl border border-indigo-100 bg-indigo-50/60 p-4 text-sm text-slate-800" data-testid="sim-debrief">
+      <p className="font-bold text-slate-900">Debrief: what this means for you</p>
+      <ul className="mt-1 list-disc space-y-1 pl-5">{debrief.lines.map((l) => <li key={l}>{l}</li>)}</ul>
+      <p className="mt-2"><span className="font-semibold">{debrief.moveLabel}:</span> {debrief.move.title}. First step: {debrief.move.firstStep}</p>
+      <Link to="/do-next" className={`mt-1 inline-block font-semibold text-indigo-700 underline ${FOCUS}`}>Open it in Next Best Move</Link>
+    </div>
+  );
+}
+
+const debriefSteps = (db) => (db.needsDiagnosis ? [] : [...db.lines.map((l) => `Debrief: ${l}`), `${db.moveLabel}: ${db.move.title}`]);
+
 function BranchingSection() {
   const { state, dispatch } = useAppState();
   const role = state.role;
@@ -27,6 +52,7 @@ function BranchingSection() {
       {SCENARIOS.map((sc) => {
         const pick = sc.choices.find((c) => c.id === picks[sc.id]);
         const style = pick && FEEDBACK_STYLE[pick.score];
+        const debrief = pick && debriefChoice(pick, state.currentDiagnosis);
         return (
           <Card key={sc.id}>
             <h2 className="text-lg font-bold text-slate-900">{sc.title}</h2>
@@ -48,11 +74,12 @@ function BranchingSection() {
                   <p className="mt-1">{pick.feedback[role]}</p>
                 </div>
               )}
+              {pick && <Debrief debrief={debrief} />}
             </div>
             {pick && (
               <div className="mt-4 flex items-center gap-3">
                 <Button variant="secondary" onClick={() => {
-                  dispatch({ type: 'SAVE_PLAN_ITEM', item: { key: `sim:scenario:${sc.id}`, source: 'Simulator · Scenario', title: sc.title, why: pick.feedback[role], steps: [`My choice: ${pick.label[role]}`] } });
+                  dispatch({ type: 'SAVE_PLAN_ITEM', item: { key: `sim:scenario:${sc.id}`, source: 'Simulator · Scenario', title: sc.title, why: pick.feedback[role], steps: [`My choice: ${pick.label[role]}`, ...debriefSteps(debrief)] } });
                   setSaved((s) => ({ ...s, [sc.id]: true }));
                 }}>Save to Plan</Button>
                 <SavedNote show={saved[sc.id]} />
@@ -127,7 +154,9 @@ function interpret(m) {
 }
 
 function CurveSimSection() {
-  const { dispatch } = useAppState();
+  const { state, dispatch } = useAppState();
+  const promptRef = useRef(null);
+  const moved = useRef(false);
   const [step, setStep] = useState(0);
   const [meters, setMeters] = useState(START);
   const [log, setLog] = useState([]);
@@ -136,11 +165,18 @@ function CurveSimSection() {
 
   const choose = (opt) => {
     setMeters((m) => ({ clarity: clamp(m.clarity + opt.effect.clarity), adoption: clamp(m.adoption + opt.effect.adoption), morale: clamp(m.morale + opt.effect.morale) }));
-    setLog((l) => [...l, opt.label]);
+    setLog((l) => [...l, opt]);
     setStep((s) => s + 1);
+    moved.current = true;
   };
-  const reset = () => { setStep(0); setMeters(START); setLog([]); setSaved(false); };
+  const reset = () => { setStep(0); setMeters(START); setLog([]); setSaved(false); moved.current = true; };
   const outcome = interpret(meters);
+  const debrief = done ? debriefRun(log, state.currentDiagnosis) : null;
+  // The option buttons vanish after each pick; send focus to the new prompt
+  // (or the outcome) instead of letting it fall back to <body>.
+  useEffect(() => {
+    if (moved.current) promptRef.current?.focus();
+  }, [step]);
 
   return (
     <Card>
@@ -158,7 +194,7 @@ function CurveSimSection() {
         {!done ? (
           <>
             <SectionLabel>Decision {step + 1} of {CURVE_DECISIONS.length}</SectionLabel>
-            <p className="mt-1 font-semibold text-slate-900">{CURVE_DECISIONS[step].prompt}</p>
+            <h2 ref={promptRef} tabIndex={-1} className="mt-1 font-semibold text-slate-900 focus:outline-none">{CURVE_DECISIONS[step].prompt}</h2>
             <div className="mt-3 grid gap-2">
               {CURVE_DECISIONS[step].options.map((o) => (
                 <button key={o.label} type="button" onClick={() => choose(o)}
@@ -169,11 +205,12 @@ function CurveSimSection() {
         ) : (
           <>
             <SectionLabel>Outcome</SectionLabel>
-            <p className="mt-1 text-lg font-bold text-slate-900">{outcome.title}</p>
+            <h2 ref={promptRef} tabIndex={-1} className="mt-1 text-lg font-bold text-slate-900 focus:outline-none">{outcome.title}</h2>
             <p className="mt-1 text-sm text-slate-700">{outcome.body}</p>
+            <Debrief debrief={debrief} />
             <div className="mt-4 flex flex-wrap items-center gap-2">
               <Button onClick={() => {
-                dispatch({ type: 'SAVE_PLAN_ITEM', item: { key: 'sim:curve', source: 'Simulator · Curve Sim', title: `Curve Sim: ${outcome.title}`, why: `${outcome.body} Final meters: clarity ${meters.clarity}, adoption ${meters.adoption}, morale ${meters.morale}.`, steps: log } });
+                dispatch({ type: 'SAVE_PLAN_ITEM', item: { key: 'sim:curve', source: 'Simulator · Curve Sim', title: `Curve Sim: ${outcome.title}`, why: `${outcome.body} Final meters: clarity ${meters.clarity}, adoption ${meters.adoption}, morale ${meters.morale}.`, steps: [...log.map((o) => o.label), ...debriefSteps(debrief)] } });
                 setSaved(true);
               }}>Save to Plan</Button>
               <Button variant="secondary" onClick={reset}>Run again</Button>

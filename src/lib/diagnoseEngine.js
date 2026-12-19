@@ -197,3 +197,26 @@ export function quickToModuleResponses({ valence, barrier, bridge }) {
 export function scoreQuick(answers, role) {
   return scoreDiagnose(quickToModuleResponses(answers), role, 'QUICK', { valence: answers.valence });
 }
+
+// What this engine reads from the diagnose config. The build-time contract
+// check (scripts/check-config.mjs) compares it with
+// public/configs/01_diagnose_module_config.json so the two cannot drift.
+export const ENGINE_CONTRACT = {
+  modules: {
+    ADKAR_BARRIER: ADKAR_DIMS.flatMap(([, ids]) => ids),
+    CHANGE_LOAD: ['L1', 'L2', 'L3', 'L4', 'L5', 'L6'],
+    GOVERNANCE_CLARITY: ['G1', 'G2', 'G3', 'G4', 'G5', 'G6'],
+    ZONES_OF_CHANGE: ['Z1', 'Z2', 'Z3', 'Z4'],
+    BRIDGES_PHASE: ['E1', 'E2', 'NZ1', 'NZ2', 'NB1', 'NB2'],
+    PERSONA_CLASSIFIER: ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8'],
+    POINT_OF_DECISION: ['P1', 'P2', 'P3'],
+  },
+  reverse_scored: { CHANGE_LOAD: [...LOAD_REVERSE] },
+  persona_values: Object.keys(PERSONA_MAP).map(Number),
+  adkar_tags: ADKAR_DIMS.map(([dim]) => dim),
+  quick_check: {
+    QC_VALENCE: Object.keys(QUICK_LOAD),
+    QC_BARRIER: ADKAR_DIMS.map(([dim]) => dim),
+    QC_BRIDGE: ['ENDINGS', 'NEUTRAL_ZONE', 'NEW_BEGINNING'],
+  },
+};
