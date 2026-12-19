@@ -7,7 +7,7 @@ A change navigation tool for individuals and people leaders. Deterministic scori
 ```bash
 npm install
 npm run dev      # local dev server
-npm test             # unit tests (node:test): engine, contract check, guardrails, debrief, plan import
+npm test             # unit tests (node:test): engine, contract check, guardrails, debrief, plan import, follow-up
 npm run check:config # config-to-code contract check (also runs before every build)
 npm run build        # production build into dist/
 ```
@@ -26,3 +26,7 @@ Because it is a client-side SPA, any static host needs a fallback that serves `i
 ## Plan items
 
 Tools save through `toolPlanItem(topic, …)` in `src/lib/planItems.js`. Items are keyed `tool:<slug>` and carry a `snapshot` of the tool's structured state, so the Plan can show it (for example the stakeholder cadence table), the tool can reopen it, and a JSON export can be imported back on another device.
+
+## Saving and follow-up
+
+Saving is off by default. Once there is a diagnosis or a plan item, a banner warns that a refresh will erase it and offers "Save on this device", and the browser asks before leaving the page. Removing or clearing plan items can be undone; turning saving off asks first. Plan items have a done checkbox (it sets `signals.action_completed`), tool check-in dates show as due or overdue with an .ics download, and the Diagnose page lists past diagnoses with the zone trend. Helpers live in `src/lib/planProgress.js`.

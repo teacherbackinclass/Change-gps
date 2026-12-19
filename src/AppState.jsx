@@ -76,8 +76,21 @@ export function reducer(state, action) {
         ...(takeDiagnosis ? { currentDiagnosis: action.diagnosis, signals: { ...state.signals, ...action.diagnosis.input_echo.signals } } : {}),
       };
     }
+    case 'TOGGLE_PLAN_ITEM_DONE': {
+      const it = state.savedPlan[action.key];
+      if (!it) return state;
+      const done = !it.done;
+      const savedPlan = { ...state.savedPlan, [action.key]: { ...it, done, done_at: done ? new Date().toISOString() : undefined } };
+      const anyDone = Object.values(savedPlan).some((x) => x.done);
+      return { ...state, savedPlan, signals: { ...state.signals, action_completed: anyDone } };
+    }
     case 'RESET_PLAN':
-      return { ...state, savedPlan: {}, planId: generatePlanId() };
+      return { ...state, savedPlan: {}, planId: generatePlanId(), signals: { ...state.signals, action_completed: false } };
+    case 'RESTORE_PLAN': {
+      // Undo for remove and clear: put back the exact plan that was there.
+      const anyDone = Object.values(action.savedPlan).some((x) => x.done);
+      return { ...state, savedPlan: action.savedPlan, planId: action.planId ?? state.planId, signals: { ...state.signals, action_completed: anyDone } };
+    }
     case 'SET_REDUCE_MOTION':
       return { ...state, reduceMotion: !!action.value };
     default:
