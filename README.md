@@ -30,3 +30,7 @@ Tools save through `toolPlanItem(topic, …)` in `src/lib/planItems.js`. Items a
 ## Saving and follow-up
 
 Saving is off by default. Once there is a diagnosis or a plan item, a banner warns that a refresh will erase it and offers "Save on this device", and the browser asks before leaving the page. Removing or clearing plan items can be undone; turning saving off asks first. Plan items have a done checkbox (it sets `signals.action_completed`), tool check-in dates show as due or overdue with an .ics download, and the Diagnose page lists past diagnoses with the zone trend. Helpers live in `src/lib/planProgress.js`.
+
+## Team View (no server)
+
+Each person downloads a results-only summary file from the Plan page ("Download summary for my leader": barrier, zone, phase, capacity, clarity/confidence, response style, readiness and plan done counts, plus an optional name; no item answers, plan text or reflection). A leader loads the files at `/team` to see the combined picture and where to focus first. Files are read in the browser and kept in page memory only. A stable per-person `shareId` lets a newer file replace an older one. Groups under 3 get a warning that results may identify individuals. Logic lives in `src/lib/teamSummary.js`. Nav items can list `roles`; Team View shows for People Leaders only.

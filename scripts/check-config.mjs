@@ -187,6 +187,9 @@ export function checkContract(project) {
   for (const n of nav) {
     if (!routes.includes(n.path)) errors.push(`ui_base.navigation[${n.id}]: path "${n.path}" has no <Route> in AppShell`);
     if (!icons.includes(n.icon)) errors.push(`ui_base.navigation[${n.id}]: icon "${n.icon}" is not in AppShell ICONS`);
+    if (n.roles !== undefined && (!Array.isArray(n.roles) || !n.roles.length || n.roles.some((r) => !ROLES.includes(r)))) {
+      errors.push(`ui_base.navigation[${n.id}]: roles must be a non-empty list of ${ROLES.join(', ')}`);
+    }
   }
   const roleOpts = (config.ui_base?.role_toggle?.options ?? []).map((o) => o.value).sort();
   if (!isDeepStrictEqual(roleOpts, [...ROLES].sort())) errors.push(`ui_base.role_toggle: options must be ${ROLES.join(', ')}`);

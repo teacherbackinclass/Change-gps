@@ -74,3 +74,10 @@ test('import keeps done state and drops a bad done_at', () => {
   assert.equal(items[1].done_at, undefined);
   assert.equal(items[2].done, undefined);
 });
+
+test('import carries the reflection; unsaved work counts reflection and drafts', () => {
+  assert.equal(parsePlanImport(JSON.stringify({ items: [], reflection: 'Ask more questions' })).reflection, 'Ask more questions');
+  assert.equal(parsePlanImport(JSON.stringify({ items: [] })).reflection, '');
+  assert.equal(hasUnsavedWork({ hasProfile: false, savedPlan: {}, reflection: 'x' }), true);
+  assert.equal(hasUnsavedWork({ hasProfile: false, savedPlan: {}, reflection: '  ', diagnoseDraft: { index: 1 } }), true);
+});

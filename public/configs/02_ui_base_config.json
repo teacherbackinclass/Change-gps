@@ -9,7 +9,8 @@
       { "id": "regulate", "label": "Regulate", "path": "/regulate", "icon": "wave" },
       { "id": "simulator", "label": "Simulator", "path": "/simulator", "icon": "repeat" },
       { "id": "coach", "label": "Mode A Coach", "path": "/coach", "icon": "sparkle" },
-      { "id": "plan", "label": "Plan Builder", "path": "/plan", "icon": "clipboard" }
+      { "id": "plan", "label": "Plan Builder", "path": "/plan", "icon": "clipboard" },
+      { "id": "team", "label": "Team View", "path": "/team", "icon": "users", "roles": ["PEOPLE_LEADER"] }
     ]
   },
   "role_toggle": {

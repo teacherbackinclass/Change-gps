@@ -21,6 +21,7 @@ export function baseState() {
     reduceMotion: prefersReducedMotion(),
     diagnoseHistory: [],
     reflection: '',
+    shareId: generatePlanId(), // stable per person, so a leader's newer file replaces the older one
     diagnoseDraft: null, // { index, responses, updated_at } for a Full Read in progress
   };
 }

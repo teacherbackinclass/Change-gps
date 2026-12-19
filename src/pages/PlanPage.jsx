@@ -5,6 +5,7 @@ import { getPlanTheme } from '../lib/planUtils.js';
 import { parsePlanImport } from '../lib/planItems.js';
 import { PERSONAS, READINESS, readinessBand } from '../data/personas.js';
 import { checkInDate, checkInIcs, checkInStatus, formatDate, planProgress } from '../lib/planProgress.js';
+import ShareSummary from '../components/ShareSummary.jsx';
 import SnapshotView, { hasRichView } from '../components/SnapshotView.jsx';
 import { BARRIER_LABELS, BRIDGES_LABELS, ZONE_LABELS, ROUTE_LABELS, ROLE_LABELS, label } from '../lib/labels.js';
 import { Button, Card, FOCUS, LinkButton, PageHeader, SectionLabel } from '../components/ui.jsx';
@@ -196,6 +197,8 @@ export default function PlanPage() {
           className={`no-print mt-3 w-full rounded-lg border border-slate-300 bg-white p-3 text-sm text-slate-800 ${FOCUS}`} />
         {state.reflection?.trim() && <p className="print-only mt-2 whitespace-pre-wrap text-slate-800" data-testid="reflection-print">{state.reflection}</p>}
       </section>
+
+      <ShareSummary />
 
       <Card className="no-print mt-8">
         <SectionLabel>Save on this device</SectionLabel>
