@@ -1,21 +1,67 @@
 {
-  "version": "1.0",
   "items": [
     {
-      "id": "PROSCI_RESOURCES_DOWNLOADS",
-      "title": "Prosci — Free resources, worksheets, templates and more (downloads hub)",
-      "type": "toolkit_hub",
-      "url": "https://www.prosci.com/resources/downloads",
-      "role_tags": [
-        "BOTH"
-      ],
-      "summary": "A starting point for public change-management templates and planning aids.",
-      "citations": [
-        {
-          "title": "Prosci downloads hub",
-          "url": "https://www.prosci.com/resources/downloads"
-        }
-      ]
+      "id": "COACH_ADKAR", "slug": "adkar-model", "title": "The ADKAR model",
+      "summary": "Individual change moves through Awareness, Desire, Knowledge, Ability and Reinforcement. Find the first weak link and work there.",
+      "role_tags": ["BOTH"],
+      "source_url": "https://www.prosci.com/methodology/adkar",
+      "citations": [{ "title": "Prosci: The ADKAR Model", "url": "https://www.prosci.com/methodology/adkar" }],
+      "bridge_messages": { "INDIVIDUAL": "Change is personal. Find the step where you are stuck.", "PEOPLE_LEADER": "Each person on your team may be stuck at a different step." },
+      "role_specific_framing": { "INDIVIDUAL": "Ask yourself which of the five feels weakest. Start there, not at the beginning.", "PEOPLE_LEADER": "Coach to the barrier. Training won't fix a desire gap, and pep talks won't fix an ability gap." }
+    },
+    {
+      "id": "COACH_BRIDGES", "slug": "bridges-transition", "title": "Bridges' transition model",
+      "summary": "Change is external; transition is internal. People move through Endings, the Neutral Zone and New Beginnings, often at different speeds.",
+      "role_tags": ["BOTH"],
+      "source_url": "https://wmbridges.com/about/what-is-transition/",
+      "citations": [{ "title": "William Bridges Associates: What is transition?", "url": "https://wmbridges.com/about/what-is-transition/" }],
+      "bridge_messages": { "INDIVIDUAL": "Feeling unsettled is a phase, not a failure.", "PEOPLE_LEADER": "Acknowledge endings before selling beginnings." },
+      "role_specific_framing": { "INDIVIDUAL": "Name what you are letting go of. It makes room for what's next.", "PEOPLE_LEADER": "In the neutral zone, give short-term goals and frequent check-ins." }
+    },
+    {
+      "id": "COACH_OVERLOAD", "slug": "change-fatigue", "title": "Change fatigue and load",
+      "summary": "Too many concurrent changes reduce capacity to adopt any one of them. Reduce load before adding asks.",
+      "role_tags": ["BOTH"],
+      "source_url": "https://hbr.org/2023/05/how-to-manage-change-fatigue",
+      "citations": [{ "title": "Harvard Business Review: Change fatigue", "url": "https://hbr.org/2023/05/how-to-manage-change-fatigue" }],
+      "bridge_messages": { "INDIVIDUAL": "Overwhelm is a signal to shrink the next step.", "PEOPLE_LEADER": "Your team's capacity is finite. Stop something before you start something." },
+      "role_specific_framing": { "INDIVIDUAL": "Pick one change to focus on this week. Park the rest consciously.", "PEOPLE_LEADER": "Sequence changes. Ask your leaders what can wait." }
+    },
+    {
+      "id": "COACH_RESISTANCE", "slug": "working-with-resistance", "title": "Working with resistance",
+      "summary": "Resistance is usually a signal of unmet needs: information, involvement or reassurance. Get curious before you push.",
+      "role_tags": ["PEOPLE_LEADER"],
+      "source_url": "https://hbr.org/2009/04/decoding-resistance-to-change",
+      "citations": [{ "title": "Harvard Business Review: Decoding resistance to change", "url": "https://hbr.org/2009/04/decoding-resistance-to-change" }],
+      "bridge_messages": { "INDIVIDUAL": "Your concerns are worth saying out loud.", "PEOPLE_LEADER": "Treat pushback as information, not insubordination." },
+      "role_specific_framing": { "INDIVIDUAL": "Frame concerns as questions about how to make it work.", "PEOPLE_LEADER": "Ask: what would need to be true for this to work for you?" }
+    },
+    {
+      "id": "COACH_PSYCH_SAFETY", "slug": "psychological-safety", "title": "Psychological safety during change",
+      "summary": "Teams adopt new ways faster when people feel safe to ask questions, admit mistakes and raise problems.",
+      "role_tags": ["PEOPLE_LEADER"],
+      "source_url": "https://rework.withgoogle.com/en/guides/understanding-team-effectiveness",
+      "citations": [{ "title": "Google re:Work: Understanding team effectiveness", "url": "https://rework.withgoogle.com/en/guides/understanding-team-effectiveness" }],
+      "bridge_messages": { "INDIVIDUAL": "Asking a question helps others who didn't.", "PEOPLE_LEADER": "Say 'I don't know yet' out loud. It gives permission." },
+      "role_specific_framing": { "INDIVIDUAL": "Share one thing you're unsure about in your next team meeting.", "PEOPLE_LEADER": "Thank the first person who raises a problem with the new way." }
+    },
+    {
+      "id": "COACH_STRESS", "slug": "managing-stress", "title": "Managing stress in uncertainty",
+      "summary": "Short regulation practices like slow breathing can lower stress and restore focus before you decide anything.",
+      "role_tags": ["INDIVIDUAL"],
+      "source_url": "https://www.health.harvard.edu/mind-and-mood/relaxation-techniques-breath-control-helps-quell-errant-stress-response",
+      "citations": [{ "title": "Harvard Health: Breath control and the stress response", "url": "https://www.health.harvard.edu/mind-and-mood/relaxation-techniques-breath-control-helps-quell-errant-stress-response" }],
+      "bridge_messages": { "INDIVIDUAL": "Calm first, then decide.", "PEOPLE_LEADER": "Regulate yourself before you regulate the room." },
+      "role_specific_framing": { "INDIVIDUAL": "Try two minutes of box breathing before your next hard conversation.", "PEOPLE_LEADER": "Open tense meetings with a pause. It helps you as much as them." }
+    },
+    {
+      "id": "COACH_REINFORCE", "slug": "making-change-stick", "title": "Making change stick",
+      "summary": "Without reinforcement, people drift back to old habits. Recognition, measurement and feedback loops hold the new way in place.",
+      "role_tags": ["BOTH"],
+      "source_url": "https://www.prosci.com/blog/reinforcement-the-r-in-adkar",
+      "citations": [{ "title": "Prosci: Reinforcement in ADKAR", "url": "https://www.prosci.com/blog/reinforcement-the-r-in-adkar" }],
+      "bridge_messages": { "INDIVIDUAL": "Notice when you slip back. That's the moment to reinforce.", "PEOPLE_LEADER": "What gets noticed gets repeated." },
+      "role_specific_framing": { "INDIVIDUAL": "Set yourself a weekly reminder to check you're still using the new way.", "PEOPLE_LEADER": "Build recognition into an existing meeting, not a new one." }
     }
   ]
 }

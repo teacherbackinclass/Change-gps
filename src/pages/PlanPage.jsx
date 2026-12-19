@@ -1,219 +1,105 @@
-import React, { useMemo } from 'react';
-import { useAppState } from '../components/AppState';
-import { getPlanTheme } from '../lib/planUtils';
+import { X } from 'lucide-react';
+import { useAppState } from '../AppState.jsx';
+import { getPlanTheme } from '../lib/planUtils.js';
+import { BARRIER_LABELS, BRIDGES_LABELS, ZONE_LABELS, ROUTE_LABELS, ROLE_LABELS, label } from '../lib/labels.js';
+import { Button, Card, FOCUS, LinkButton, PageHeader, SectionLabel } from '../components/ui.jsx';
 
-// ─── label maps ──────────────────────────────────────────────────────────────
-
-const BARRIER_LABELS = {
-  AWARENESS:'Awareness', DESIRE:'Desire', KNOWLEDGE:'Knowledge',
-  ABILITY:'Ability', REINFORCEMENT:'Reinforcement', UNKNOWN:'Unclear',
-};
-const PHASE_LABELS = {
-  ENDINGS:'Endings', NEUTRAL_ZONE:'Neutral Zone', NEW_BEGINNING:'New Beginning', UNKNOWN:'Unclear',
-};
-const ZONE_LABELS = {
-  STATUS_QUO:'Status Quo', DISRUPTION:'Disruption', ADAPTATION:'Adaptation',
-  ADOPTION:'Adoption', INNOVATION:'Innovation', UNKNOWN:'Unclear',
-};
-const HINT_LABELS = {
-  REGULATE_FIRST:'Regulate first', MICRO_MOVE_ONLY:'Micro moves only', NORMAL:'Ready to move',
-};
-const SOURCE_LABELS = {
-  DO_NEXT:'Next Best Move', MAP:'Change Map', TOOL:'Tool',
-  SIMULATOR_BRANCHING:'Simulator · Scenarios', SIMULATOR_ROLEPLAY:'Simulator · Role-play',
-  SIMULATOR_CURVE:'Simulator · Curve', TOOL_INTERACTIVE:'Tool',
-};
-
-const REFLECTION_PROMPT =
-  'What is one thing you will do differently this week because of what you\'ve worked through here?';
-
-// ─── JSON export ──────────────────────────────────────────────────────────────
-
-function buildExportBundle(state) {
-  const diag  = state.currentDiagnosis;
-  const where = diag?.coach?.where_you_likely_are || {};
-  return {
-    planId:        state.planId,
-    generatedAt:   new Date().toISOString(),
-    role:          state.role,
-    diagnosisSummary: {
-      adkar_barrier:  where.adkar_barrier  || null,
-      bridges_phase:  where.bridges_phase  || null,
-      zones_of_change: where.zones_of_change || null,
-      confidence_note: where.confidence_note || null,
-      route_hint:     diag?._internal?.final_route_hint || null,
-    },
-    savedItems:    Object.values(state.savedPlan || {}),
-    reflectionPrompt: REFLECTION_PROMPT,
-  };
+function capacitySignal(d) {
+  const hint = d._internal.final_route_hint;
+  const load = d._internal.load_score_0_4;
+  return `${label(ROUTE_LABELS, hint)}${typeof load === 'number' ? ` (load ${load.toFixed(1)}/4)` : ''}`;
 }
-
-function downloadJSON(bundle) {
-  const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
-  const url  = URL.createObjectURL(blob);
-  const a    = document.createElement('a');
-  a.href     = url;
-  a.download = `change-gps-plan-${bundle.planId?.slice(0, 8) || 'export'}.json`;
-  a.click();
-  URL.revokeObjectURL(url);
-}
-
-// ─── diagnosis summary block ──────────────────────────────────────────────────
-
-function DiagnosisSummary({ diagnosis, theme }) {
-  if (!diagnosis) {
-    return (
-      <div className={`p-4 rounded-2xl border ${theme.border} ${theme.bg} text-sm`}>
-        <p className="font-semibold text-slate-700">No diagnosis yet.</p>
-        <p className="text-slate-500 mt-1">Run Diagnose to populate this section.</p>
-      </div>
-    );
-  }
-
-  const where = diagnosis.coach?.where_you_likely_are || {};
-  const hint  = diagnosis._internal?.final_route_hint || 'NORMAL';
-
-  const rows = [
-    { label: 'Current barrier',  value: BARRIER_LABELS[where.adkar_barrier]  || '—' },
-    { label: 'Bridges phase',    value: PHASE_LABELS[where.bridges_phase]    || '—' },
-    { label: 'Zone of change',   value: ZONE_LABELS[where.zones_of_change]   || '—' },
-    { label: 'Capacity signal',  value: HINT_LABELS[hint]                    || '—' },
-  ];
-
-  return (
-    <div className={`rounded-2xl border ${theme.border} overflow-hidden`}>
-      {rows.map((r, i) => (
-        <div key={i} className={`flex items-center justify-between px-4 py-3 ${i % 2 === 0 ? theme.bg : 'bg-white'}`}>
-          <span className="text-sm text-slate-500 font-medium">{r.label}</span>
-          <span className="text-sm font-bold text-slate-900">{r.value}</span>
-        </div>
-      ))}
-      {where.confidence_note && (
-        <div className="px-4 py-2 bg-white border-t border-slate-100">
-          <p className="text-xs text-slate-400 italic">{where.confidence_note}</p>
-        </div>
-      )}
-    </div>
-  );
-}
-
-// ─── saved item card ──────────────────────────────────────────────────────────
-
-function PlanItemCard({ item, onRemove }) {
-  const sourceLabel = SOURCE_LABELS[item.source] || item.source || 'Saved';
-  return (
-    <div className="bg-white rounded-2xl border border-slate-200 p-5">
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex-1 min-w-0">
-          <div className="text-xs font-bold uppercase tracking-widest text-slate-400">{sourceLabel}</div>
-          <h3 className="font-bold text-slate-900 mt-0.5">{item.title}</h3>
-          {item.why && <p className="text-slate-600 text-sm mt-1 leading-relaxed">{item.why}</p>}
-        </div>
-        <button
-          onClick={() => onRemove(item.id)}
-          aria-label={`Remove ${item.title}`}
-          className="text-slate-300 hover:text-rose-500 text-lg leading-none focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:outline-none rounded shrink-0"
-        >
-          ×
-        </button>
-      </div>
-      {(item.steps || []).length > 0 && (
-        <ol className="mt-3 space-y-1 list-decimal pl-5 text-sm text-slate-700">
-          {item.steps.map((s, i) => <li key={i}>{s}</li>)}
-        </ol>
-      )}
-      <p className="mt-3 text-xs text-slate-400">Saved {new Date(item.createdAt).toLocaleDateString()}</p>
-    </div>
-  );
-}
-
-// ─── page root ────────────────────────────────────────────────────────────────
 
 export default function PlanPage() {
   const { state, dispatch } = useAppState();
-  const theme = useMemo(() => getPlanTheme(state.planId), [state.planId]);
+  const theme = getPlanTheme(state.planId);
+  const d = state.currentDiagnosis;
+  const items = Object.values(state.savedPlan).sort((a, b) => (b.saved_at ?? '').localeCompare(a.saved_at ?? ''));
 
-  const items = useMemo(
-    () => Object.values(state.savedPlan || {}).sort((a, b) =>
-      (b.createdAt || '').localeCompare(a.createdAt || '')
-    ),
-    [state.savedPlan]
-  );
+  const exportJson = () => {
+    const payload = { plan_id: state.planId, role: state.role, exported_at: new Date().toISOString(), diagnosis: d, items };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `change-gps-plan-${state.planId.slice(0, 8)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
 
-  const handleRemove = (id) => dispatch({ type: 'REMOVE_PLAN_ITEM', payload: id });
-
-  const handleExportJSON = () => downloadJSON(buildExportBundle(state));
-  const handleExportPDF  = () => window.print();
+  const rows = d ? [
+    ['Barrier', d.coach.where_you_likely_are.adkar_barrier === 'UNKNOWN'
+      ? `No single barrier (lowest: ${label(BARRIER_LABELS, d.input_echo.signals.barrier_tag)})`
+      : label(BARRIER_LABELS, d.coach.where_you_likely_are.adkar_barrier)],
+    ['Bridges phase', label(BRIDGES_LABELS, d.coach.where_you_likely_are.bridges_phase)],
+    ['Zone', label(ZONE_LABELS, d.coach.where_you_likely_are.zones_of_change)],
+    ['Capacity signal', capacitySignal(d)],
+  ] : [];
 
   return (
-    <div className="max-w-3xl mx-auto mt-6 space-y-6 animate-in" id="plan-printable">
-
-      {/* ── header ──────────────────────────────────────────────────────── */}
-      <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-        <div className="flex items-start justify-between gap-3 flex-wrap">
-          <div>
-            <h1 className="text-2xl font-bold text-slate-900">Plan Builder</h1>
-            <p className="text-xs text-slate-400 mt-0.5 font-mono">
-              Plan ID: {state.planId?.slice(0, 8)}…
-            </p>
-          </div>
-          <div className="flex gap-2 flex-wrap print:hidden">
-            <button
-              onClick={handleExportPDF}
-              className={`px-3 py-1.5 rounded-lg text-sm font-semibold border ${theme.border} ${theme.bg} ${theme.text} hover:opacity-80 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none`}
-            >
-              Export PDF
-            </button>
-            <button
-              onClick={handleExportJSON}
-              className="px-3 py-1.5 rounded-lg text-sm font-semibold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none"
-            >
-              Export JSON
-            </button>
-            <button
-              onClick={() => dispatch({ type: 'RESET_PLAN' })}
-              className="px-3 py-1.5 rounded-lg text-sm font-semibold border border-slate-200 text-slate-500 hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:outline-none"
-            >
-              Clear plan
-            </button>
-          </div>
+    <div className="max-w-3xl">
+      <PageHeader title="Plan Builder" subtitle={`Plan ${state.planId.slice(0, 8)} · ${ROLE_LABELS[state.role]}`}>
+        <div className="no-print flex flex-wrap gap-2">
+          <Button variant="secondary" onClick={() => window.print()}>Export PDF</Button>
+          <Button variant="secondary" onClick={exportJson}>Export JSON</Button>
+          <Button variant="danger" disabled={!items.length} onClick={() => dispatch({ type: 'RESET_PLAN' })}>Clear plan</Button>
         </div>
-      </div>
+      </PageHeader>
 
-      {/* ── diagnosis summary ────────────────────────────────────────────── */}
-      <section>
-        <h2 className="text-sm font-bold uppercase tracking-widest text-slate-400 mb-3">
-          Diagnosis Summary
-        </h2>
-        <DiagnosisSummary diagnosis={state.currentDiagnosis} theme={theme} />
-      </section>
-
-      {/* ── saved items ──────────────────────────────────────────────────── */}
-      <section>
-        <h2 className="text-sm font-bold uppercase tracking-widest text-slate-400 mb-3">
-          Saved Items ({items.length})
-        </h2>
-        {items.length === 0 ? (
-          <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200 text-slate-500 text-sm">
-            Nothing saved yet. Add moves from Next Best Move, Tools, Simulator, or the Change Map.
-          </div>
-        ) : (
-          <div className="space-y-3">
-            {items.map(it => (
-              <PlanItemCard key={it.id} item={it} onRemove={handleRemove} />
+      <section className={`print-card rounded-2xl border p-5 ${theme.bg} ${theme.border}`}>
+        <SectionLabel>Diagnosis summary</SectionLabel>
+        {d ? (
+          <dl className="mt-3 divide-y divide-white/70">
+            {rows.map(([k, v]) => (
+              <div key={k} className="flex justify-between gap-4 py-2 text-sm">
+                <dt className="font-semibold text-slate-700">{k}</dt>
+                <dd className={`text-right font-bold ${theme.text}`}>{v}</dd>
+              </div>
             ))}
-          </div>
+          </dl>
+        ) : (
+          <p className="mt-2 text-sm text-slate-700">No diagnosis yet. <LinkButton to="/diagnose" variant="ghost" className="px-1 py-0 underline">Run one</LinkButton></p>
         )}
       </section>
 
-      {/* ── reflection prompt ────────────────────────────────────────────── */}
-      <section className={`p-5 rounded-2xl border ${theme.border} ${theme.bg}`}>
-        <h2 className="text-sm font-bold uppercase tracking-widest text-slate-400 mb-2">
-          Reflection
-        </h2>
-        <p className={`text-base font-semibold ${theme.text} italic`}>{REFLECTION_PROMPT}</p>
-      </section>
+      <SectionLabel as="h2" className="mb-3 mt-8">Saved items ({items.length})</SectionLabel>
+      {items.length === 0 ? (
+        <Card><p className="text-sm text-slate-700">Nothing saved yet. Use “Add to Plan” or “Save to Plan” anywhere in the app.</p></Card>
+      ) : (
+        <ul className="space-y-4">
+          {items.map((it) => (
+            <li key={it.key}>
+              <Card>
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${theme.badge}`}>{it.source}</span>
+                    <h3 className="mt-2 font-bold text-slate-900">{it.title}</h3>
+                  </div>
+                  <button type="button" aria-label={`Remove ${it.title}`} onClick={() => dispatch({ type: 'REMOVE_PLAN_ITEM', key: it.key })}
+                    className={`no-print rounded p-1 text-slate-400 hover:text-rose-600 ${FOCUS}`}><X className="h-4 w-4" aria-hidden="true" /></button>
+                </div>
+                {it.why && <p className="mt-1 text-sm text-slate-700">{it.why}</p>}
+                {it.steps?.length > 0 && <ul className="mt-2 list-disc space-y-0.5 pl-5 text-sm text-slate-700">{it.steps.map((s, i) => <li key={i}>{s}</li>)}</ul>}
+              </Card>
+            </li>
+          ))}
+        </ul>
+      )}
 
+      <p className={`mt-8 rounded-2xl border p-5 text-sm italic print-card ${theme.border} ${theme.bg} ${theme.text}`}>
+        What is one thing you will do differently this week because of what you've worked through here?
+      </p>
+
+      <Card className="no-print mt-8">
+        <SectionLabel>Save on this device</SectionLabel>
+        <p className="mt-1 text-sm text-slate-700">Off by default. When on, your plan and diagnosis are kept in this browser only. Turning it off erases them.</p>
+        <Button className="mt-3" variant={state.hasProfile ? 'secondary' : 'primary'} aria-pressed={state.hasProfile}
+          onClick={() => dispatch({ type: 'SET_PROFILE_ENABLED', enabled: !state.hasProfile })}>
+          {state.hasProfile ? 'Saving on: turn off and erase' : 'Turn on saving'}
+        </Button>
+      </Card>
     </div>
   );
 }

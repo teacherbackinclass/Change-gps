@@ -1,268 +1,199 @@
-// Full deterministic scoring engine — mirrors 01_diagnose_module_config.json exactly.
+// Deterministic Change GPS scoring engine. No randomness, no AI.
 
-// ─── helpers ────────────────────────────────────────────────────────────────
+const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
-function dimMean(responses, itemIds) {
-  const answered = itemIds.filter(id => responses[id] != null);
-  if (answered.length === 0) return null;
-  return answered.reduce((s, id) => s + responses[id], 0) / answered.length;
+export function mean(values) {
+  const nums = values.filter(isNum);
+  if (!nums.length) return null;
+  return nums.reduce((a, b) => a + b, 0) / nums.length;
 }
 
-// ─── ADKAR_BARRIER ──────────────────────────────────────────────────────────
+const ADKAR_DIMS = [
+  ['AWARENESS', ['ADKAR_A1', 'ADKAR_A2']],
+  ['DESIRE', ['ADKAR_D1', 'ADKAR_D2']],
+  ['KNOWLEDGE', ['ADKAR_K1', 'ADKAR_K2']],
+  ['ABILITY', ['ADKAR_AB1', 'ADKAR_AB2']],
+  ['REINFORCEMENT', ['ADKAR_R1', 'ADKAR_R2']],
+];
 
-const ADKAR_DIMS = {
-  AWARENESS:     ['ADKAR_A1',  'ADKAR_A2'],
-  DESIRE:        ['ADKAR_D1',  'ADKAR_D2'],
-  KNOWLEDGE:     ['ADKAR_K1',  'ADKAR_K2'],
-  ABILITY:       ['ADKAR_AB1', 'ADKAR_AB2'],
-  REINFORCEMENT: ['ADKAR_R1',  'ADKAR_R2'],
-};
-const ADKAR_TIE_BREAK = ['AWARENESS', 'DESIRE', 'KNOWLEDGE', 'ABILITY', 'REINFORCEMENT'];
-
-export function scoreADKAR(responses) {
-  const means = {};
-  for (const [dim, ids] of Object.entries(ADKAR_DIMS)) {
-    means[dim] = dimMean(responses, ids);
+export function scoreADKAR(responses = {}) {
+  const means = ADKAR_DIMS.map(([dim, ids]) => [dim, mean(ids.map((id) => responses[id]))]);
+  let barrier = null;
+  let lowest = Infinity;
+  // Strict < keeps the earliest dimension on ties (A → D → K → AB → R).
+  for (const [dim, m] of means) {
+    if (m !== null && m < lowest) { lowest = m; barrier = dim; }
   }
-
-  let lowestDim = null;
-  let lowestMean = Infinity;
-  for (const dim of ADKAR_TIE_BREAK) {
-    if (means[dim] != null && means[dim] < lowestMean) {
-      lowestMean = means[dim];
-      lowestDim = dim;
-    }
-  }
-
-  const nonNull = Object.values(means).filter(m => m != null);
-  const allAbove2 = nonNull.length > 0 && nonNull.every(m => m > 2.0);
-
+  const scored = means.filter(([, m]) => m !== null);
+  const allAbove = scored.length > 0 && scored.every(([, m]) => m > 2.0);
+  const byDim = Object.fromEntries(means);
   return {
-    adkar_barrier:         allAbove2 ? 'UNKNOWN' : (lowestDim || 'UNKNOWN'),
-    barrier_tag:           lowestDim || 'AWARENESS', // fallback_if_unknown: lowest_dimension_anyway
-    ability_mean_0_4:      means.ABILITY,
-    reinforcement_mean_0_4: means.REINFORCEMENT,
-    _dimension_means:      means,
+    adkar_barrier: !barrier || allAbove ? 'UNKNOWN' : barrier,
+    barrier_tag: barrier || 'AWARENESS',
+    ability_mean_0_4: byDim.ABILITY,
+    reinforcement_mean_0_4: byDim.REINFORCEMENT,
   };
 }
 
-// ─── CHANGE_LOAD ─────────────────────────────────────────────────────────────
-
-const LOAD_ITEMS = [
-  { id: 'LOAD_L1', reverse: false },
-  { id: 'LOAD_L2', reverse: false },
-  { id: 'LOAD_L3', reverse: true  },
-  { id: 'LOAD_L4', reverse: false },
-  { id: 'LOAD_L5', reverse: true  },
-  { id: 'LOAD_L6', reverse: true  },
-];
-
-export function scoreChangeLoad(responses) {
-  const answered = LOAD_ITEMS.filter(item => responses[item.id] != null);
-  if (answered.length === 0) return { load_score_0_4: 0, route_hint: 'NORMAL' };
-
-  const sum = answered.reduce((acc, item) => {
-    const raw = responses[item.id];
-    return acc + (item.reverse ? (4 - raw) : raw);
-  }, 0);
-  const mean = sum / answered.length;
-
+const LOAD_REVERSE = new Set(['L3', 'L5', 'L6']);
+export function scoreChangeLoad(responses = {}) {
+  const vals = ['L1', 'L2', 'L3', 'L4', 'L5', 'L6'].map((id) => {
+    const raw = responses[id];
+    if (!isNum(raw)) return null;
+    return LOAD_REVERSE.has(id) ? 4 - raw : raw;
+  });
+  const m = mean(vals);
   let route_hint = 'NORMAL';
-  if (mean >= 3.0)      route_hint = 'REGULATE_FIRST';
-  else if (mean >= 2.0) route_hint = 'MICRO_MOVE_ONLY';
-
-  return { load_score_0_4: mean, route_hint };
+  if (m !== null && m >= 3.0) route_hint = 'REGULATE_FIRST';
+  else if (m !== null && m >= 2.0) route_hint = 'MICRO_MOVE_ONLY';
+  return { load_score_0_4: m, route_hint };
 }
 
-// ─── GOVERNANCE_CLARITY ──────────────────────────────────────────────────────
-
-const GOV_ITEMS = ['GOV_G1', 'GOV_G2', 'GOV_G3', 'GOV_G4', 'GOV_G5', 'GOV_G6'];
-
-export function scoreGovernanceClarity(responses) {
-  const answered = GOV_ITEMS.filter(id => responses[id] != null);
-  if (answered.length === 0) {
-    return { gov_clarity_mean_0_4: 0, signals_clarity_0_5: 0, gov_clarity_band: 'SEVERE_UNCERTAINTY' };
-  }
-
-  const mean = answered.reduce((s, id) => s + responses[id], 0) / answered.length;
-  const clarity = Math.max(0, Math.min(5, Math.round((mean / 4) * 5)));
-
-  let gov_clarity_band = 'CLEAR_ENOUGH';
-  if (mean <= 1.5)      gov_clarity_band = 'SEVERE_UNCERTAINTY';
-  else if (mean <= 2.5) gov_clarity_band = 'SOME_UNCERTAINTY';
-
-  return { gov_clarity_mean_0_4: mean, signals_clarity_0_5: clarity, gov_clarity_band };
+export function scoreGovernanceClarity(responses = {}) {
+  const m = mean(['G1', 'G2', 'G3', 'G4', 'G5', 'G6'].map((id) => responses[id]));
+  if (m === null) return { gov_clarity_mean_0_4: null, signals_clarity_0_5: null, gov_clarity_band: 'UNKNOWN' };
+  const signals_clarity_0_5 = clamp(Math.round((m / 4) * 5), 0, 5);
+  const gov_clarity_band = m <= 1.5 ? 'SEVERE_UNCERTAINTY' : m <= 2.5 ? 'SOME_UNCERTAINTY' : 'CLEAR_ENOUGH';
+  return { gov_clarity_mean_0_4: m, signals_clarity_0_5, gov_clarity_band };
 }
 
-// ─── ZONES_OF_CHANGE ─────────────────────────────────────────────────────────
+function topTwo(entries) {
+  const sorted = [...entries].sort((a, b) => b[1] - a[1]); // stable: preserves priority order on ties
+  return [sorted[0], sorted[1] ?? [null, 0]];
+}
 
-const ZONE_STATIC = { ZONE_Z1: 'STATUS_QUO', ZONE_Z2: 'DISRUPTION', ZONE_Z4: 'INNOVATION' };
-
-export function scoreZones(responses, ability_mean, reinforcement_mean) {
-  const items = ['ZONE_Z1', 'ZONE_Z2', 'ZONE_Z3', 'ZONE_Z4'];
-  const answered = items.filter(id => responses[id] != null);
-  if (answered.length === 0) return { zones_of_change: 'UNKNOWN', zone_confidence_0_1: 0 };
-
-  let maxId = null, maxScore = -1, secondScore = -1;
-  for (const id of items) {
-    if (responses[id] == null) continue;
-    const v = responses[id];
-    if (v > maxScore)        { secondScore = maxScore; maxScore = v; maxId = id; }
-    else if (v > secondScore) { secondScore = v; }
-  }
-
-  const zone_confidence_0_1 = (maxScore - Math.max(0, secondScore)) / 4;
-  if (zone_confidence_0_1 < 0.15) return { zones_of_change: 'UNKNOWN', zone_confidence_0_1 };
-
+export function scoreZones(responses = {}, ability_mean = null, reinforcement_mean = null) {
+  const entries = ['Z1', 'Z2', 'Z3', 'Z4'].filter((id) => isNum(responses[id])).map((id) => [id, responses[id]]);
+  if (!entries.length) return { zones_of_change: 'UNKNOWN', zone_confidence_0_1: 0 };
+  const [[topId, max], [, second]] = topTwo(entries);
+  const confidence = (max - second) / 4;
   let zone;
-  if (ZONE_STATIC[maxId]) {
-    zone = ZONE_STATIC[maxId];
-  } else if (maxId === 'ZONE_Z3') {
-    const abilityOk       = ability_mean != null       && ability_mean >= 2.5;
-    const reinforceOk     = reinforcement_mean != null && reinforcement_mean >= 2.0;
-    zone = (abilityOk && reinforceOk) ? 'ADOPTION' : 'ADAPTATION';
-  } else {
-    zone = 'UNKNOWN';
-  }
-
-  return { zones_of_change: zone, zone_confidence_0_1 };
+  if (topId === 'Z1') zone = 'STATUS_QUO';
+  else if (topId === 'Z2') zone = 'DISRUPTION';
+  else if (topId === 'Z4') zone = 'INNOVATION';
+  else zone = isNum(ability_mean) && isNum(reinforcement_mean) && ability_mean >= 2.5 && reinforcement_mean >= 2.0 ? 'ADOPTION' : 'ADAPTATION';
+  return { zones_of_change: confidence < 0.15 ? 'UNKNOWN' : zone, zone_confidence_0_1: confidence };
 }
 
-// ─── BRIDGES_PHASE ───────────────────────────────────────────────────────────
-
-const BRIDGES_DIMS = {
-  ENDINGS:       ['BRIDGES_E1',  'BRIDGES_E2'],
-  NEUTRAL_ZONE:  ['BRIDGES_NZ1', 'BRIDGES_NZ2'],
-  NEW_BEGINNING: ['BRIDGES_NB1', 'BRIDGES_NB2'],
-};
-const BRIDGES_TIE_BREAK = ['NEUTRAL_ZONE', 'ENDINGS', 'NEW_BEGINNING'];
-
-export function scoreBridges(responses) {
-  const means = {};
-  for (const [dim, ids] of Object.entries(BRIDGES_DIMS)) {
-    means[dim] = dimMean(responses, ids);
-  }
-
-  let highestDim = null, highestMean = -1, secondMean = -1;
-  for (const dim of BRIDGES_TIE_BREAK) {
-    if (means[dim] != null) {
-      if (means[dim] > highestMean)       { secondMean = highestMean; highestMean = means[dim]; highestDim = dim; }
-      else if (means[dim] > secondMean)   { secondMean = means[dim]; }
-    }
-  }
-
-  const confidence = highestMean >= 0 ? (highestMean - Math.max(0, secondMean)) / 4 : 0;
-  const bridges_phase = (confidence < 0.15 || !highestDim) ? 'UNKNOWN' : highestDim;
-
-  return { bridges_phase, bridges_confidence_0_1: confidence };
+export function scoreBridges(responses = {}) {
+  // Order here is the tie-break priority: NEUTRAL_ZONE > ENDINGS > NEW_BEGINNING.
+  const dims = [
+    ['NEUTRAL_ZONE', mean([responses.NZ1, responses.NZ2])],
+    ['ENDINGS', mean([responses.E1, responses.E2])],
+    ['NEW_BEGINNING', mean([responses.NB1, responses.NB2])],
+  ].filter(([, m]) => m !== null);
+  if (!dims.length) return { bridges_phase: 'UNKNOWN', bridges_confidence_0_1: 0 };
+  const [[phase, hi], [, second]] = topTwo(dims);
+  const confidence = (hi - second) / 4;
+  return { bridges_phase: confidence < 0.15 ? 'UNKNOWN' : phase, bridges_confidence_0_1: confidence };
 }
 
-// ─── PERSONA_CLASSIFIER (optional) ───────────────────────────────────────────
-
-const PERSONA_ITEMS    = ['PERS_P1','PERS_P2','PERS_P3','PERS_P4','PERS_P5','PERS_P6','PERS_P7','PERS_P8'];
-const PERSONA_TIE_BREAK = [2, 3, 1, 4];
-const PERSONA_MAP = { 1:'MOVER_EARLY_ADAPTER', 2:'WAITER_PROOF_SEEKER', 3:'CONTROLLER_RISK_SENTINEL', 4:'WITHDRAWN_CHECKED_OUT' };
-
-export function scorePersona(responses) {
-  const freq = { 1:0, 2:0, 3:0, 4:0 };
-  let hasAny = false;
-  for (const id of PERSONA_ITEMS) {
-    if (responses[id] != null) { freq[responses[id]] = (freq[responses[id]] || 0) + 1; hasAny = true; }
+const PERSONA_MAP = { 1: 'MOVER_EARLY_ADAPTER', 2: 'WAITER_PROOF_SEEKER', 3: 'CONTROLLER_RISK_SENTINEL', 4: 'WITHDRAWN_CHECKED_OUT' };
+export function scorePersona(responses = {}) {
+  const counts = { 1: 0, 2: 0, 3: 0, 4: 0 };
+  let any = false;
+  for (let i = 1; i <= 8; i++) {
+    const v = responses[`P${i}`];
+    if (counts[v] !== undefined) { counts[v]++; any = true; }
   }
-  if (!hasAny) return { persona_label: null };
-
-  let modeVal = null, modeCount = -1;
-  for (const val of PERSONA_TIE_BREAK) {
-    if ((freq[val] || 0) > modeCount) { modeCount = freq[val] || 0; modeVal = val; }
-  }
-
-  return { persona_label: PERSONA_MAP[modeVal] || null };
+  if (!any) return { persona_label: null };
+  let best = null;
+  for (const v of [2, 3, 1, 4]) if (best === null || counts[v] > counts[best]) best = v;
+  return { persona_label: PERSONA_MAP[best] };
 }
 
-// ─── POINT_OF_DECISION (optional) ────────────────────────────────────────────
-
-const POD_ITEMS = ['POD_P1', 'POD_P2', 'POD_P3'];
-
-export function scorePOD(responses, load_score_0_4) {
-  const answered = POD_ITEMS.filter(id => responses[id] != null);
-  if (answered.length === 0) return { pod_mean_0_4: null, pod_route_override: null };
-
-  const mean = answered.reduce((s, id) => s + responses[id], 0) / answered.length;
-  const pod_route_override = (mean < 2.0 && load_score_0_4 >= 2.5) ? 'REGULATE_FIRST' : null;
-
-  return { pod_mean_0_4: mean, pod_route_override };
+export function scorePOD(responses = {}, load_score_0_4 = null) {
+  const m = mean(['P1', 'P2', 'P3'].map((id) => responses[id]));
+  const override = m !== null && isNum(load_score_0_4) && m < 2.0 && load_score_0_4 >= 2.5 ? 'REGULATE_FIRST' : null;
+  return { pod_mean_0_4: m, pod_route_override: override };
 }
-
-// ─── aggregation helpers ─────────────────────────────────────────────────────
 
 export function computeConfidence(ability_mean_0_4, pod_mean_0_4) {
-  const a = ability_mean_0_4 ?? 2.0;
-  const p = pod_mean_0_4 ?? 2.0;
-  return Math.max(0, Math.min(5, Math.round(((0.7 * a + 0.3 * p) / 4) * 5)));
+  const a = isNum(ability_mean_0_4) ? ability_mean_0_4 : 2.0;
+  const p = isNum(pod_mean_0_4) ? pod_mean_0_4 : 2.0;
+  return clamp(Math.round(((0.7 * a + 0.3 * p) / 4) * 5), 0, 5);
 }
 
-// ─── main entry point ────────────────────────────────────────────────────────
+function confidenceNote(mode, zone, bridges) {
+  if (mode === 'QUICK') return 'Quick Check gives a rough read. Run the Full Read for a more confident picture.';
+  if (zone === 'UNKNOWN' || bridges === 'UNKNOWN') return 'Some signals are mixed. Treat this as a starting hypothesis and check it against your experience.';
+  return 'Your answers point in a fairly consistent direction.';
+}
 
-export function scoreDiagnose(moduleResponses, role, mode = 'FULL') {
-  const {
-    ADKAR_BARRIER:       adkarRes    = {},
-    CHANGE_LOAD:         loadRes     = {},
-    GOVERNANCE_CLARITY:  govRes      = {},
-    ZONES_OF_CHANGE:     zonesRes    = {},
-    BRIDGES_PHASE:       bridgesRes  = {},
-    PERSONA_CLASSIFIER:  personaRes  = {},
-    POINT_OF_DECISION:   podRes      = {},
-  } = moduleResponses;
-
-  const adkar   = scoreADKAR(adkarRes);
-  const load    = scoreChangeLoad(loadRes);
-  const gov     = scoreGovernanceClarity(govRes);
-  const zones   = scoreZones(zonesRes, adkar.ability_mean_0_4, adkar.reinforcement_mean_0_4);
-  const bridges = scoreBridges(bridgesRes);
-  const persona = scorePersona(personaRes);
-  const pod     = scorePOD(podRes, load.load_score_0_4);
-
-  const confidence      = computeConfidence(adkar.ability_mean_0_4, pod.pod_mean_0_4);
+export function scoreDiagnose(moduleResponses = {}, role = 'PEOPLE_LEADER', mode = 'FULL', extras = {}) {
+  const adkar = scoreADKAR(moduleResponses.ADKAR_BARRIER);
+  const load = scoreChangeLoad(moduleResponses.CHANGE_LOAD);
+  const gov = scoreGovernanceClarity(moduleResponses.GOVERNANCE_CLARITY);
+  const zones = scoreZones(moduleResponses.ZONES_OF_CHANGE, adkar.ability_mean_0_4, adkar.reinforcement_mean_0_4);
+  const bridges = scoreBridges(moduleResponses.BRIDGES_PHASE);
+  const persona = scorePersona(moduleResponses.PERSONA_CLASSIFIER);
+  const pod = scorePOD(moduleResponses.POINT_OF_DECISION, load.load_score_0_4);
+  const confidence = computeConfidence(adkar.ability_mean_0_4, pod.pod_mean_0_4);
   const final_route_hint = pod.pod_route_override || load.route_hint || 'NORMAL';
-
-  let confidence_note = 'Signals are directional, not absolute.';
-  if (!zones.zone_confidence_0_1 || zones.zone_confidence_0_1 < 0.15) {
-    confidence_note = 'Low confidence: tied or near-tied signals.';
-  }
 
   return {
     input_echo: {
       role,
       signals: {
-        clarity:          gov.signals_clarity_0_5,
+        clarity: gov.signals_clarity_0_5 ?? 0,
         confidence,
-        barrier_tag:      adkar.barrier_tag,
+        barrier_tag: adkar.barrier_tag,
         action_completed: false,
       },
     },
     coach: {
       where_you_likely_are: {
-        adkar_barrier:    adkar.adkar_barrier,
-        bridges_phase:    bridges.bridges_phase,
-        zones_of_change:  zones.zones_of_change,
-        confidence_note,
+        adkar_barrier: adkar.adkar_barrier,
+        bridges_phase: bridges.bridges_phase,
+        zones_of_change: zones.zones_of_change,
+        confidence_note: confidenceNote(mode, zones.zones_of_change, bridges.bridges_phase),
       },
     },
     _internal: {
-      ability_mean_0_4:      adkar.ability_mean_0_4,
+      ability_mean_0_4: adkar.ability_mean_0_4,
       reinforcement_mean_0_4: adkar.reinforcement_mean_0_4,
-      load_score_0_4:        load.load_score_0_4,
-      route_hint:            load.route_hint,
-      gov_clarity_mean_0_4:  gov.gov_clarity_mean_0_4,
-      gov_clarity_band:      gov.gov_clarity_band,
-      zone_confidence_0_1:   zones.zone_confidence_0_1,
+      load_score_0_4: load.load_score_0_4,
+      route_hint: load.route_hint,
+      gov_clarity_mean_0_4: gov.gov_clarity_mean_0_4,
+      gov_clarity_band: gov.gov_clarity_band,
+      zone_confidence_0_1: zones.zone_confidence_0_1,
       bridges_confidence_0_1: bridges.bridges_confidence_0_1,
-      pod_mean_0_4:          pod.pod_mean_0_4,
-      pod_route_override:    pod.pod_route_override,
-      persona_label:         persona.persona_label,
-      valence:               null,
+      pod_mean_0_4: pod.pod_mean_0_4,
+      pod_route_override: pod.pod_route_override,
+      persona_label: persona.persona_label,
+      valence: extras.valence ?? null,
       final_route_hint,
       mode,
     },
   };
+}
+
+// Quick Check: map 3 forced-choice answers to a minimal moduleResponses packet.
+const QUICK_LOAD = {
+  POSITIVE: { L1: 1, L2: 1, L3: 3, L4: 1, L5: 3, L6: 3 },     // mean 1.0 → NORMAL
+  NEUTRAL: { L1: 1, L2: 2, L3: 3, L4: 1, L5: 2, L6: 3 },      // mean ~1.33 → NORMAL
+  NEGATIVE: { L1: 2, L2: 2, L3: 2, L4: 3, L5: 2, L6: 2 },     // mean ~2.17 → MICRO_MOVE_ONLY
+  OVERWHELMED: { L1: 4, L2: 4, L3: 0, L4: 4, L5: 1, L6: 0 },  // mean ~3.83 → REGULATE_FIRST
+};
+const QUICK_ZONE = { ENDINGS: 'Z2', NEUTRAL_ZONE: 'Z3', NEW_BEGINNING: 'Z3' };
+
+export function quickToModuleResponses({ valence, barrier, bridge }) {
+  const adkar = {};
+  for (const [dim, ids] of ADKAR_DIMS) for (const id of ids) adkar[id] = dim === barrier ? 1 : 3;
+  const bridges = { E1: 1, E2: 1, NZ1: 1, NZ2: 1, NB1: 1, NB2: 1 };
+  const prefix = { ENDINGS: 'E', NEUTRAL_ZONE: 'NZ', NEW_BEGINNING: 'NB' }[bridge];
+  if (prefix) { bridges[`${prefix}1`] = 4; bridges[`${prefix}2`] = 4; }
+  const zones = { Z1: 1, Z2: 1, Z3: 1, Z4: 1 };
+  if (QUICK_ZONE[bridge]) zones[QUICK_ZONE[bridge]] = 4;
+  return {
+    ADKAR_BARRIER: adkar,
+    CHANGE_LOAD: QUICK_LOAD[valence] ?? {},
+    BRIDGES_PHASE: bridges,
+    ZONES_OF_CHANGE: zones,
+  };
+}
+
+export function scoreQuick(answers, role) {
+  return scoreDiagnose(quickToModuleResponses(answers), role, 'QUICK', { valence: answers.valence });
 }
