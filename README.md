@@ -34,3 +34,15 @@ Saving is off by default. Once there is a diagnosis or a plan item, a banner war
 ## Team View (no server)
 
 Each person downloads a results-only summary file from the Plan page ("Download summary for my leader": barrier, zone, phase, capacity, clarity/confidence, response style, readiness and plan done counts, plus an optional name; no item answers, plan text or reflection). A leader loads the files at `/team` to see the combined picture and where to focus first. Files are read in the browser and kept in page memory only. A stable per-person `shareId` lets a newer file replace an older one. Groups under 3 get a warning that results may identify individuals. Logic lives in `src/lib/teamSummary.js`. Nav items can list `roles`; Team View shows for People Leaders only.
+
+## Coach library
+
+`public/content/coach_library_seed.json` holds the sourced guides behind Mode A Coach. Each has a `source_url`, citations, framing for both roles and lowercase `keywords` (the words people actually type, such as "pushback" or "layoffs"). Search in `src/lib/coachSearch.js` drops filler words, folds word endings ("resisting" meets "resists"), weights title and keyword hits above body text, and matches multi-word keywords as phrases. If a guide written for the other role matches better, it is offered under its own heading. `npm run check:config` checks the keywords are lowercase.
+
+## Moving to another device (no server)
+
+The Plan page's "Move to another device" card can show a QR code, copy a link, send the plan file through the phone's share sheet, or download it. The link is `/import#plan=v1.<deflate+base64url>`: the plan travels in the URL fragment, which browsers never send to a server, and `/import` decodes it on the other device, shows what's in it and asks before adding. The fragment is wiped from the address bar once read. Plans too long for a readable QR code (over `QR_MAX_URL`) fall back to the link or file. Logic lives in `src/lib/planTransfer.js`.
+
+## Install and offline
+
+`vite-plugin-pwa` makes the build installable and offline-capable: the service worker precaches the app and every config and content JSON file. It holds no user data. Updates never reload on their own; a banner offers "Reload" when a new version is ready (`src/components/AppUpdates.jsx`). Chrome, Edge and Android get an "Install app" button in the header; on iPhone and iPad it explains Share → Add to Home Screen. Icons in `public/` were rendered from `favicon.svg`.

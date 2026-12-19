@@ -177,6 +177,9 @@ export function checkContract(project) {
     for (const tag of c.role_tags ?? []) if (![...ROLES, 'BOTH'].includes(tag)) errors.push(`${at}: unknown role_tag "${tag}"`);
     rolesPresent(c.bridge_messages, `${at}.bridge_messages`, errors);
     rolesPresent(c.role_specific_framing, `${at}.role_specific_framing`, errors);
+    if (c.keywords !== undefined && (!Array.isArray(c.keywords) || c.keywords.some((k) => !nonEmpty(k) || k !== k.toLowerCase()))) {
+      errors.push(`${at}: keywords must be a list of lowercase search terms`);
+    }
   }
 
   // ── UI base ↔ routes and icons ───────────────────────────────────────────
