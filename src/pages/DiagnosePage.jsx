@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Clock, Gauge } from 'lucide-react';
 import { useConfig } from '../ConfigContext.jsx';
@@ -7,14 +7,15 @@ import { scoreDiagnose, scoreQuick } from '../lib/diagnoseEngine.js';
 import { doNextFraming } from '../lib/doNextFraming.js';
 import { BARRIER_LABELS, BRIDGES_LABELS, ROUTE_LABELS, ZONE_LABELS, label } from '../lib/labels.js';
 import { historyRow, historyTrend } from '../lib/planProgress.js';
+import { PERSONAS, READINESS, readinessBand } from '../data/personas.js';
 import { Button, Card, FOCUS, LinkButton, PageHeader, RouteHintBanner, SectionLabel } from '../components/ui.jsx';
 
 const LIKERT_LABELS = ['Strongly disagree', 'Disagree', 'Neutral', 'Agree', 'Strongly agree'];
 
-function ModeSelector({ onPick }) {
+function ModeSelector({ onPick, draft, moduleCount }) {
   const opts = [
     { id: 'QUICK', title: 'Quick Check', meta: '3 questions · about 1 minute', body: 'A fast read on what is getting in the way.', Icon: Clock },
-    { id: 'FULL', title: 'Full Read', meta: '7 modules · about 10 minutes', body: 'A fuller picture across barrier, load, clarity, zone and transition.', Icon: Gauge },
+    { id: 'FULL', title: draft ? 'Resume Full Read' : 'Full Read', meta: draft ? `In progress · module ${Math.min(draft.index + 1, moduleCount)} of ${moduleCount}` : '7 modules · about 10 minutes', body: draft ? 'Pick up where you left off. Your answers so far are kept.' : 'A fuller picture across barrier, load, clarity, zone and transition.', Icon: Gauge },
   ];
   return (
     <div className="grid gap-4 sm:grid-cols-2">
@@ -108,9 +109,14 @@ function LikertItem({ item, value, onChange }) {
   );
 }
 
-function FullRead({ modules, threshold, onDone, onBack }) {
-  const [index, setIndex] = useState(0);
-  const [responses, setResponses] = useState({});
+function FullRead({ modules, threshold, draft, onDraft, onDone, onBack }) {
+  const [index, setIndex] = useState(() => Math.min(Math.max(0, draft?.index ?? 0), modules.length - 1));
+  const [responses, setResponses] = useState(() => (draft?.responses && typeof draft.responses === 'object' ? draft.responses : {}));
+  // Keep progress in app state so leaving the page (or, with saving on,
+  // closing the tab) doesn't lose it. Nothing is kept until the first answer.
+  useEffect(() => {
+    if (Object.keys(responses).length) onDraft({ index, responses });
+  }, [index, responses]); // eslint-disable-line react-hooks/exhaustive-deps
   const mod = modules[index];
   const modResp = responses[mod.id] ?? {};
   const answered = mod.items.filter((it) => modResp[it.id] !== undefined).length;
@@ -212,7 +218,38 @@ function History({ history, onView }) {
   );
 }
 
+function MoreAboutYou({ diagnosis, role }) {
+  const persona = PERSONAS[diagnosis._internal.persona_label];
+  const band = readinessBand(diagnosis._internal.pod_mean_0_4);
+  const readiness = READINESS[band];
+  if (!persona && !readiness) return null;
+  return (
+    <div className="mt-4 grid gap-3 sm:grid-cols-2" data-testid="more-about-you">
+      {persona && (
+        <div className="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-700">
+          <p className="text-xs font-semibold text-slate-500">How you tend to respond</p>
+          <p className="mt-1 text-lg font-bold text-slate-900">{persona.label}</p>
+          <p className="mt-1">{persona.summary}</p>
+          <p className="mt-2"><span className="font-semibold text-slate-900">Watch for:</span> {persona.watch_for}</p>
+          <p className="mt-2">{persona.role_framing[role]}</p>
+        </div>
+      )}
+      {readiness && (
+        <div className="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-700">
+          <p className="text-xs font-semibold text-slate-500">Readiness to act</p>
+          <p className="mt-1 text-lg font-bold text-slate-900">{readiness.label}</p>
+          <p className="mt-1">{readiness.body}</p>
+          {diagnosis._internal.pod_route_override === 'REGULATE_FIRST' && (
+            <p className="mt-2 font-semibold text-rose-800">Low readiness plus a heavy load is why we suggest regulating first.</p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function ResultSummary({ diagnosis, trend = null }) {
+  const { state } = useAppState();
   const w = diagnosis.coach.where_you_likely_are;
   const framing = doNextFraming(diagnosis);
   const lenses = [
@@ -240,6 +277,7 @@ export function ResultSummary({ diagnosis, trend = null }) {
             <p className="mt-1">{framing.body}</p>
           </div>
         )}
+        <MoreAboutYou diagnosis={diagnosis} role={state.role} />
         <TrendNote trend={trend} />
         <p className="mt-4 text-sm text-slate-700">{w.confidence_note}</p>
         <div className="mt-5 flex flex-wrap gap-2">
@@ -278,7 +316,12 @@ export default function DiagnosePage() {
       <PageHeader title="Diagnose" subtitle="Find where you are in the change so the next step fits." />
       {mode === null && (
         <>
-          <ModeSelector onPick={setMode} />
+          <ModeSelector onPick={setMode} draft={state.diagnoseDraft} moduleCount={modules.length} />
+          {state.diagnoseDraft && (
+            <p className="mt-3 text-sm text-slate-600">
+              You have a Full Read in progress. <button type="button" className={`font-semibold text-rose-700 underline ${FOCUS}`} onClick={() => dispatch({ type: 'SET_DIAGNOSE_DRAFT', draft: null })}>Discard it and start fresh</button>
+            </p>
+          )}
           {state.currentDiagnosis && (
             <p className="mt-4 text-sm text-slate-600">
               You have a saved diagnosis. <button type="button" className={`font-semibold text-indigo-700 underline ${FOCUS}`} onClick={() => { setResult(state.currentDiagnosis); setResultIndex(0); setMode('DONE'); }}>View last result</button>
@@ -288,7 +331,7 @@ export default function DiagnosePage() {
         </>
       )}
       {mode === 'QUICK' && <QuickCheck items={logic.quick_check.items} onDone={finishQuick} onBack={() => setMode(null)} />}
-      {mode === 'FULL' && <FullRead modules={modules} threshold={logic.completion_threshold ?? 0.7} onDone={finishFull} onBack={() => setMode(null)} />}
+      {mode === 'FULL' && <FullRead modules={modules} threshold={logic.completion_threshold ?? 0.7} draft={state.diagnoseDraft} onDraft={(draft) => dispatch({ type: 'SET_DIAGNOSE_DRAFT', draft })} onDone={finishFull} onBack={() => setMode(null)} />}
       {mode === 'DONE' && result && (
         <>
           {resultIndex > 0 && result.saved_at && <p className="mb-3 text-sm text-slate-600">Showing your diagnosis from {formatStamp(result.saved_at)}.</p>}

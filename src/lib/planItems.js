@@ -96,5 +96,5 @@ export function parsePlanImport(text) {
     if (item) items.push(item); else skipped++;
   }
   skipped += Math.max(0, payload.items.length - MAX_ITEMS);
-  return { items, diagnosis: looksLikeDiagnosis(payload.diagnosis) ? payload.diagnosis : null, skipped, error: null };
+  return { items, diagnosis: looksLikeDiagnosis(payload.diagnosis) ? payload.diagnosis : null, reflection: str(payload.reflection) ?? '', skipped, error: null };
 }
