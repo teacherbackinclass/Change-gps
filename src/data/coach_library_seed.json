@@ -7,8 +7,21 @@
       "title": "ADKAR: the five things a person needs to change",
       "type": "framework",
       "url": "https://www.prosci.com/methodology/adkar",
-      "role_tags": ["BOTH"],
-      "keywords": ["adkar", "awareness", "desire", "knowledge", "ability", "reinforcement", "barrier", "prosci", "stuck", "individual change"],
+      "role_tags": [
+        "BOTH"
+      ],
+      "keywords": [
+        "adkar",
+        "awareness",
+        "desire",
+        "knowledge",
+        "ability",
+        "reinforcement",
+        "barrier",
+        "prosci",
+        "stuck",
+        "individual change"
+      ],
       "summary": "Prosci's ADKAR model says individual change moves through Awareness, Desire, Knowledge, Ability and Reinforcement, in that order. The first element that's missing is the barrier point, and that's where to put your effort.",
       "key_takeaways": [
         "Change happens one person at a time, even in big organizational changes.",
@@ -28,8 +41,14 @@
         "PEOPLE_LEADER": "Use ADKAR to avoid one-size-fits-all fixes. Your team members are probably stalled at different points."
       },
       "citations": [
-        { "title": "Prosci: The ADKAR Model", "url": "https://www.prosci.com/methodology/adkar" },
-        { "title": "Hiatt, J. (2006). ADKAR: A Model for Change in Business, Government and Our Community. Prosci.", "url": "https://www.prosci.com/methodology/adkar" }
+        {
+          "title": "Prosci: The ADKAR Model",
+          "url": "https://www.prosci.com/methodology/adkar"
+        },
+        {
+          "title": "Hiatt, J. (2006). ADKAR: A Model for Change in Business, Government and Our Community. Prosci.",
+          "url": "https://www.prosci.com/methodology/adkar"
+        }
       ]
     },
     {
@@ -38,8 +57,21 @@
       "title": "Bridges: change is external, transition is internal",
       "type": "framework",
       "url": "https://wmbridges.com/about/what-is-transition/",
-      "role_tags": ["BOTH"],
-      "keywords": ["bridges", "transition", "endings", "neutral zone", "new beginning", "loss", "grief", "letting go", "emotion", "messy middle"],
+      "role_tags": [
+        "BOTH"
+      ],
+      "keywords": [
+        "bridges",
+        "transition",
+        "endings",
+        "neutral zone",
+        "new beginning",
+        "loss",
+        "grief",
+        "letting go",
+        "emotion",
+        "messy middle"
+      ],
       "summary": "William Bridges separates change (the new org chart, system or process) from transition (the inner adjustment people go through). Transition has three phases: Endings, the Neutral Zone, and New Beginnings, and it usually takes longer than the change itself.",
       "key_takeaways": [
         "Every transition starts with an ending. People have to let go of something first.",
@@ -59,8 +91,14 @@
         "PEOPLE_LEADER": "Use this when people keep 'resisting' after the logic has been explained. They may still be in Endings."
       },
       "citations": [
-        { "title": "William Bridges Associates: What is transition?", "url": "https://wmbridges.com/about/what-is-transition/" },
-        { "title": "Bridges, W. (1991). Managing Transitions: Making the Most of Change. Addison-Wesley.", "url": "https://wmbridges.com/about/what-is-transition/" }
+        {
+          "title": "William Bridges Associates: What is transition?",
+          "url": "https://wmbridges.com/about/what-is-transition/"
+        },
+        {
+          "title": "Bridges, W. (1991). Managing Transitions: Making the Most of Change. Addison-Wesley.",
+          "url": "https://wmbridges.com/about/what-is-transition/"
+        }
       ]
     },
     {
@@ -69,8 +107,22 @@
       "title": "Kotter's 8 steps for leading change",
       "type": "framework",
       "url": "https://www.kotterinc.com/methodology/8-steps/",
-      "role_tags": ["PEOPLE_LEADER", "BOTH"],
-      "keywords": ["kotter", "urgency", "coalition", "vision", "short-term wins", "quick wins", "anchor", "culture", "organizational change", "leading change"],
+      "role_tags": [
+        "PEOPLE_LEADER",
+        "BOTH"
+      ],
+      "keywords": [
+        "kotter",
+        "urgency",
+        "coalition",
+        "vision",
+        "short-term wins",
+        "quick wins",
+        "anchor",
+        "culture",
+        "organizational change",
+        "leading change"
+      ],
       "summary": "John Kotter's framework lays out eight steps for organizational change, starting with a sense of urgency and a guiding coalition, moving through vision and short-term wins, and ending with anchoring the change in the culture.",
       "key_takeaways": [
         "Change efforts often stall because urgency was never really built.",
@@ -90,8 +142,14 @@
         "PEOPLE_LEADER": "Use this as a checklist. Which step did your change skip or rush?"
       },
       "citations": [
-        { "title": "Kotter Inc.: The 8 Steps for Leading Change", "url": "https://www.kotterinc.com/methodology/8-steps/" },
-        { "title": "Kotter, J. P. (1995). Leading Change: Why Transformation Efforts Fail. Harvard Business Review.", "url": "https://hbr.org/1995/05/leading-change-why-transformation-efforts-fail-2" }
+        {
+          "title": "Kotter Inc.: The 8 Steps for Leading Change",
+          "url": "https://www.kotterinc.com/methodology/8-steps/"
+        },
+        {
+          "title": "Kotter, J. P. (1995). Leading Change: Why Transformation Efforts Fail. Harvard Business Review.",
+          "url": "https://hbr.org/1995/03/leading-change-why-transformation-efforts-fail-2"
+        }
       ]
     },
     {
@@ -100,8 +158,21 @@
       "title": "Why people don't change, even when they want to",
       "type": "article",
       "url": "https://hbr.org/2001/11/the-real-reason-people-wont-change",
-      "role_tags": ["BOTH"],
-      "keywords": ["resistance", "immunity to change", "competing commitments", "assumptions", "kegan", "lahey", "won't change", "self-sabotage", "habits", "stuck"],
+      "role_tags": [
+        "BOTH"
+      ],
+      "keywords": [
+        "resistance",
+        "immunity to change",
+        "competing commitments",
+        "assumptions",
+        "kegan",
+        "lahey",
+        "won't change",
+        "self-sabotage",
+        "habits",
+        "stuck"
+      ],
       "summary": "Robert Kegan and Lisa Lahey argue that people who seem to resist change often hold a hidden competing commitment, such as avoiding looking incompetent. That commitment rests on a big assumption that can be tested.",
       "key_takeaways": [
         "What looks like resistance is often self-protection, not opposition.",
@@ -121,7 +192,10 @@
         "PEOPLE_LEADER": "Use this when a capable person keeps not following through, and pressure isn't helping."
       },
       "citations": [
-        { "title": "Kegan, R. & Lahey, L. L. (2001). The Real Reason People Won't Change. Harvard Business Review.", "url": "https://hbr.org/2001/11/the-real-reason-people-wont-change" }
+        {
+          "title": "Kegan, R. & Lahey, L. L. (2001). The Real Reason People Won't Change. Harvard Business Review.",
+          "url": "https://hbr.org/2001/11/the-real-reason-people-wont-change"
+        }
       ]
     },
     {
@@ -130,8 +204,21 @@
       "title": "Common reasons people push back on change",
       "type": "article",
       "url": "https://hbr.org/2012/09/ten-reasons-people-resist-chang",
-      "role_tags": ["BOTH"],
-      "keywords": ["resistance", "pushback", "loss of control", "uncertainty", "surprise", "more work", "competence", "kanter", "concerns", "objections"],
+      "role_tags": [
+        "BOTH"
+      ],
+      "keywords": [
+        "resistance",
+        "pushback",
+        "loss of control",
+        "uncertainty",
+        "surprise",
+        "more work",
+        "competence",
+        "kanter",
+        "concerns",
+        "objections"
+      ],
       "summary": "Rosabeth Moss Kanter lists common, understandable reasons people resist change, including loss of control, too much uncertainty, surprise, concern about competence, and more work. Each one points to something a leader can do.",
       "key_takeaways": [
         "Most resistance has a specific, reasonable cause.",
@@ -151,7 +238,10 @@
         "PEOPLE_LEADER": "Use this to match your response to the actual cause of pushback."
       },
       "citations": [
-        { "title": "Kanter, R. M. (2012). Ten Reasons People Resist Change. Harvard Business Review.", "url": "https://hbr.org/2012/09/ten-reasons-people-resist-chang" }
+        {
+          "title": "Kanter, R. M. (2012). Ten Reasons People Resist Change. Harvard Business Review.",
+          "url": "https://hbr.org/2012/09/ten-reasons-people-resist-chang"
+        }
       ]
     },
     {
@@ -160,8 +250,21 @@
       "title": "Psychological safety: making it safe to speak up",
       "type": "research",
       "url": "https://doi.org/10.2307/2666999",
-      "role_tags": ["BOTH"],
-      "keywords": ["psychological safety", "speak up", "trust", "edmondson", "mistakes", "questions", "fear", "team learning", "feedback", "silence"],
+      "role_tags": [
+        "BOTH"
+      ],
+      "keywords": [
+        "psychological safety",
+        "speak up",
+        "trust",
+        "edmondson",
+        "mistakes",
+        "questions",
+        "fear",
+        "team learning",
+        "feedback",
+        "silence"
+      ],
       "summary": "Amy Edmondson's research found that teams learn and perform better when members believe it's safe to take interpersonal risks, like asking questions, admitting mistakes, or raising concerns. During change, that safety lets problems surface early.",
       "key_takeaways": [
         "In change, silence is a warning sign, not a sign that everything's fine.",
@@ -181,7 +284,10 @@
         "PEOPLE_LEADER": "Use this when your team has gone quiet about the change."
       },
       "citations": [
-        { "title": "Edmondson, A. (1999). Psychological Safety and Learning Behavior in Work Teams. Administrative Science Quarterly, 44(2), 350–383.", "url": "https://doi.org/10.2307/2666999" }
+        {
+          "title": "Edmondson, A. (1999). Psychological Safety and Learning Behavior in Work Teams. Administrative Science Quarterly, 44(2), 350–383.",
+          "url": "https://doi.org/10.2307/2666999"
+        }
       ]
     },
     {
@@ -190,8 +296,21 @@
       "title": "Five minutes of structured breathing can lower stress",
       "type": "research",
       "url": "https://doi.org/10.1016/j.xcrm.2022.100895",
-      "role_tags": ["BOTH"],
-      "keywords": ["breathing", "breathwork", "stress", "anxiety", "overwhelmed", "calm", "regulate", "box breathing", "physiological sigh", "panic"],
+      "role_tags": [
+        "BOTH"
+      ],
+      "keywords": [
+        "breathing",
+        "breathwork",
+        "stress",
+        "anxiety",
+        "overwhelmed",
+        "calm",
+        "regulate",
+        "box breathing",
+        "physiological sigh",
+        "panic"
+      ],
       "summary": "A Stanford-led randomized study found that five minutes a day of structured breathing improved mood and reduced anxiety over a month. Cyclic sighing, which uses long exhales, worked best, and box breathing helped too.",
       "key_takeaways": [
         "Short, daily practice is enough to make a difference.",
@@ -211,37 +330,10 @@
         "PEOPLE_LEADER": "Use this to steady yourself before you steady your team."
       },
       "citations": [
-        { "title": "Balban, M. Y. et al. (2023). Brief structured respiration practices enhance mood and reduce physiological arousal. Cell Reports Medicine, 4(1), 100895.", "url": "https://doi.org/10.1016/j.xcrm.2022.100895" }
-      ]
-    },
-    {
-      "id": "MCKINSEY_CHANGING_CHANGE",
-      "slug": "changing-change-management",
-      "title": "Why many change programs fall short",
-      "type": "article",
-      "url": "https://www.mckinsey.com/featured-insights/leadership/changing-change-management",
-      "role_tags": ["PEOPLE_LEADER", "BOTH"],
-      "keywords": ["mckinsey", "transformation", "failure rate", "feedback", "measure", "change program", "data", "progress", "tracking"],
-      "summary": "McKinsey's view is that many organizational change programs don't meet their goals, and that faster feedback, clearer ownership and tracking real behavior (not just activity) improve the odds.",
-      "key_takeaways": [
-        "Measure whether behavior changed, not just whether training happened.",
-        "Short feedback loops let you fix problems while they're still small.",
-        "Give everyone a clear role in the change, not only the project team."
-      ],
-      "try_this": {
-        "INDIVIDUAL": "Track one sign that you're actually working the new way, like a count, a time, or a checklist.",
-        "PEOPLE_LEADER": "Pick one behavior metric for your team and check it weekly. Drop one activity metric that doesn't tell you anything."
-      },
-      "bridge_messages": {
-        "INDIVIDUAL": "Track your own progress. Don't wait for someone else to notice it.",
-        "PEOPLE_LEADER": "What gets measured weekly gets fixed weekly."
-      },
-      "role_specific_framing": {
-        "INDIVIDUAL": "Use this to see what good change support looks like, and to ask for it.",
-        "PEOPLE_LEADER": "Use this to check whether your change effort can see its own progress."
-      },
-      "citations": [
-        { "title": "McKinsey & Company (2015). Changing change management.", "url": "https://www.mckinsey.com/featured-insights/leadership/changing-change-management" }
+        {
+          "title": "Balban, M. Y. et al. (2023). Brief structured respiration practices enhance mood and reduce physiological arousal. Cell Reports Medicine, 4(1), 100895.",
+          "url": "https://doi.org/10.1016/j.xcrm.2022.100895"
+        }
       ]
     },
     {
@@ -250,8 +342,18 @@
       "title": "Prosci: free change-management worksheets and templates",
       "type": "toolkit_hub",
       "url": "https://www.prosci.com/resources/downloads",
-      "role_tags": ["BOTH"],
-      "keywords": ["templates", "worksheets", "downloads", "toolkit", "planning", "prosci", "resources"],
+      "role_tags": [
+        "BOTH"
+      ],
+      "keywords": [
+        "templates",
+        "worksheets",
+        "downloads",
+        "toolkit",
+        "planning",
+        "prosci",
+        "resources"
+      ],
       "summary": "A starting point for free, public change-management templates and planning aids.",
       "key_takeaways": [
         "Ready-made templates save time when planning communication and training.",
@@ -270,7 +372,10 @@
         "PEOPLE_LEADER": "Use this when you need a planning template quickly."
       },
       "citations": [
-        { "title": "Prosci downloads hub", "url": "https://www.prosci.com/resources/downloads" }
+        {
+          "title": "Prosci downloads hub",
+          "url": "https://www.prosci.com/resources/downloads"
+        }
       ]
     }
   ]
