@@ -1,67 +1,1204 @@
 {
   "items": [
     {
-      "id": "COACH_ADKAR", "slug": "adkar-model", "title": "The ADKAR model",
+      "id": "COACH_ADKAR",
+      "slug": "adkar-model",
+      "title": "The ADKAR model",
       "summary": "Individual change moves through Awareness, Desire, Knowledge, Ability and Reinforcement. Find the first weak link and work there.",
-      "role_tags": ["BOTH"],
+      "role_tags": [
+        "BOTH"
+      ],
       "source_url": "https://www.prosci.com/methodology/adkar",
-      "citations": [{ "title": "Prosci: The ADKAR Model", "url": "https://www.prosci.com/methodology/adkar" }],
-      "bridge_messages": { "INDIVIDUAL": "Change is personal. Find the step where you are stuck.", "PEOPLE_LEADER": "Each person on your team may be stuck at a different step." },
-      "role_specific_framing": { "INDIVIDUAL": "Ask yourself which of the five feels weakest. Start there, not at the beginning.", "PEOPLE_LEADER": "Coach to the barrier. Training won't fix a desire gap, and pep talks won't fix an ability gap." }
+      "citations": [
+        {
+          "title": "Prosci: The ADKAR Model",
+          "url": "https://www.prosci.com/methodology/adkar"
+        }
+      ],
+      "bridge_messages": {
+        "INDIVIDUAL": "Change is personal. Find the step where you are stuck.",
+        "PEOPLE_LEADER": "Each person on your team may be stuck at a different step."
+      },
+      "role_specific_framing": {
+        "INDIVIDUAL": "Ask yourself which of the five feels weakest. Start there, not at the beginning.",
+        "PEOPLE_LEADER": "Coach to the barrier. Training won't fix a desire gap, and pep talks won't fix an ability gap."
+      },
+      "keywords": [
+        "awareness",
+        "desire",
+        "knowledge",
+        "ability",
+        "reinforcement",
+        "stuck",
+        "prosci",
+        "model",
+        "framework",
+        "barrier"
+      ]
     },
     {
-      "id": "COACH_BRIDGES", "slug": "bridges-transition", "title": "Bridges' transition model",
+      "id": "COACH_BRIDGES",
+      "slug": "bridges-transition",
+      "title": "Bridges' transition model",
       "summary": "Change is external; transition is internal. People move through Endings, the Neutral Zone and New Beginnings, often at different speeds.",
-      "role_tags": ["BOTH"],
+      "role_tags": [
+        "BOTH"
+      ],
       "source_url": "https://wmbridges.com/about/what-is-transition/",
-      "citations": [{ "title": "William Bridges Associates: What is transition?", "url": "https://wmbridges.com/about/what-is-transition/" }],
-      "bridge_messages": { "INDIVIDUAL": "Feeling unsettled is a phase, not a failure.", "PEOPLE_LEADER": "Acknowledge endings before selling beginnings." },
-      "role_specific_framing": { "INDIVIDUAL": "Name what you are letting go of. It makes room for what's next.", "PEOPLE_LEADER": "In the neutral zone, give short-term goals and frequent check-ins." }
+      "citations": [
+        {
+          "title": "William Bridges Associates: What is transition?",
+          "url": "https://wmbridges.com/about/what-is-transition/"
+        }
+      ],
+      "bridge_messages": {
+        "INDIVIDUAL": "Feeling unsettled is a phase, not a failure.",
+        "PEOPLE_LEADER": "Acknowledge endings before selling beginnings."
+      },
+      "role_specific_framing": {
+        "INDIVIDUAL": "Name what you are letting go of. It makes room for what's next.",
+        "PEOPLE_LEADER": "In the neutral zone, give short-term goals and frequent check-ins."
+      },
+      "keywords": [
+        "transition",
+        "ending",
+        "loss",
+        "neutral zone",
+        "new beginning",
+        "letting go",
+        "grief",
+        "identity",
+        "unsettled"
+      ]
     },
     {
-      "id": "COACH_OVERLOAD", "slug": "change-fatigue", "title": "Change fatigue and load",
+      "id": "COACH_OVERLOAD",
+      "slug": "change-fatigue",
+      "title": "Change fatigue and load",
       "summary": "Too many concurrent changes reduce capacity to adopt any one of them. Reduce load before adding asks.",
-      "role_tags": ["BOTH"],
+      "role_tags": [
+        "BOTH"
+      ],
       "source_url": "https://hbr.org/2023/05/how-to-manage-change-fatigue",
-      "citations": [{ "title": "Harvard Business Review: Change fatigue", "url": "https://hbr.org/2023/05/how-to-manage-change-fatigue" }],
-      "bridge_messages": { "INDIVIDUAL": "Overwhelm is a signal to shrink the next step.", "PEOPLE_LEADER": "Your team's capacity is finite. Stop something before you start something." },
-      "role_specific_framing": { "INDIVIDUAL": "Pick one change to focus on this week. Park the rest consciously.", "PEOPLE_LEADER": "Sequence changes. Ask your leaders what can wait." }
+      "citations": [
+        {
+          "title": "Harvard Business Review: Change fatigue",
+          "url": "https://hbr.org/2023/05/how-to-manage-change-fatigue"
+        }
+      ],
+      "bridge_messages": {
+        "INDIVIDUAL": "Overwhelm is a signal to shrink the next step.",
+        "PEOPLE_LEADER": "Your team's capacity is finite. Stop something before you start something."
+      },
+      "role_specific_framing": {
+        "INDIVIDUAL": "Pick one change to focus on this week. Park the rest consciously.",
+        "PEOPLE_LEADER": "Sequence changes. Ask your leaders what can wait."
+      },
+      "keywords": [
+        "fatigue",
+        "tired",
+        "exhausted",
+        "too much",
+        "overload",
+        "capacity",
+        "burnout",
+        "priorities",
+        "overwhelmed",
+        "workload"
+      ]
     },
     {
-      "id": "COACH_RESISTANCE", "slug": "working-with-resistance", "title": "Working with resistance",
+      "id": "COACH_RESISTANCE",
+      "slug": "working-with-resistance",
+      "title": "Working with resistance",
       "summary": "Resistance is usually a signal of unmet needs: information, involvement or reassurance. Get curious before you push.",
-      "role_tags": ["PEOPLE_LEADER"],
+      "role_tags": [
+        "PEOPLE_LEADER"
+      ],
       "source_url": "https://hbr.org/2009/04/decoding-resistance-to-change",
-      "citations": [{ "title": "Harvard Business Review: Decoding resistance to change", "url": "https://hbr.org/2009/04/decoding-resistance-to-change" }],
-      "bridge_messages": { "INDIVIDUAL": "Your concerns are worth saying out loud.", "PEOPLE_LEADER": "Treat pushback as information, not insubordination." },
-      "role_specific_framing": { "INDIVIDUAL": "Frame concerns as questions about how to make it work.", "PEOPLE_LEADER": "Ask: what would need to be true for this to work for you?" }
+      "citations": [
+        {
+          "title": "Harvard Business Review: Decoding resistance to change",
+          "url": "https://hbr.org/2009/04/decoding-resistance-to-change"
+        }
+      ],
+      "bridge_messages": {
+        "INDIVIDUAL": "Your concerns are worth saying out loud.",
+        "PEOPLE_LEADER": "Treat pushback as information, not insubordination."
+      },
+      "role_specific_framing": {
+        "INDIVIDUAL": "Frame concerns as questions about how to make it work.",
+        "PEOPLE_LEADER": "Ask: what would need to be true for this to work for you?"
+      },
+      "keywords": [
+        "pushback",
+        "resist",
+        "objection",
+        "skeptic",
+        "cynical",
+        "complain",
+        "refuse",
+        "negative",
+        "push back",
+        "buy-in",
+        "push"
+      ]
     },
     {
-      "id": "COACH_PSYCH_SAFETY", "slug": "psychological-safety", "title": "Psychological safety during change",
+      "id": "COACH_PSYCH_SAFETY",
+      "slug": "psychological-safety",
+      "title": "Psychological safety during change",
       "summary": "Teams adopt new ways faster when people feel safe to ask questions, admit mistakes and raise problems.",
-      "role_tags": ["PEOPLE_LEADER"],
+      "role_tags": [
+        "PEOPLE_LEADER"
+      ],
       "source_url": "https://rework.withgoogle.com/en/guides/understanding-team-effectiveness",
-      "citations": [{ "title": "Google re:Work: Understanding team effectiveness", "url": "https://rework.withgoogle.com/en/guides/understanding-team-effectiveness" }],
-      "bridge_messages": { "INDIVIDUAL": "Asking a question helps others who didn't.", "PEOPLE_LEADER": "Say 'I don't know yet' out loud. It gives permission." },
-      "role_specific_framing": { "INDIVIDUAL": "Share one thing you're unsure about in your next team meeting.", "PEOPLE_LEADER": "Thank the first person who raises a problem with the new way." }
+      "citations": [
+        {
+          "title": "Google re:Work: Understanding team effectiveness",
+          "url": "https://rework.withgoogle.com/en/guides/understanding-team-effectiveness"
+        }
+      ],
+      "bridge_messages": {
+        "INDIVIDUAL": "Asking a question helps others who didn't.",
+        "PEOPLE_LEADER": "Say 'I don't know yet' out loud. It gives permission."
+      },
+      "role_specific_framing": {
+        "INDIVIDUAL": "Share one thing you're unsure about in your next team meeting.",
+        "PEOPLE_LEADER": "Thank the first person who raises a problem with the new way."
+      },
+      "keywords": [
+        "safe",
+        "speak up",
+        "fear",
+        "mistake",
+        "questions",
+        "team",
+        "trust",
+        "afraid",
+        "voice"
+      ]
     },
     {
-      "id": "COACH_STRESS", "slug": "managing-stress", "title": "Managing stress in uncertainty",
+      "id": "COACH_STRESS",
+      "slug": "managing-stress",
+      "title": "Managing stress in uncertainty",
       "summary": "Short regulation practices like slow breathing can lower stress and restore focus before you decide anything.",
-      "role_tags": ["INDIVIDUAL"],
+      "role_tags": [
+        "INDIVIDUAL"
+      ],
       "source_url": "https://www.health.harvard.edu/mind-and-mood/relaxation-techniques-breath-control-helps-quell-errant-stress-response",
-      "citations": [{ "title": "Harvard Health: Breath control and the stress response", "url": "https://www.health.harvard.edu/mind-and-mood/relaxation-techniques-breath-control-helps-quell-errant-stress-response" }],
-      "bridge_messages": { "INDIVIDUAL": "Calm first, then decide.", "PEOPLE_LEADER": "Regulate yourself before you regulate the room." },
-      "role_specific_framing": { "INDIVIDUAL": "Try two minutes of box breathing before your next hard conversation.", "PEOPLE_LEADER": "Open tense meetings with a pause. It helps you as much as them." }
+      "citations": [
+        {
+          "title": "Harvard Health: Breath control and the stress response",
+          "url": "https://www.health.harvard.edu/mind-and-mood/relaxation-techniques-breath-control-helps-quell-errant-stress-response"
+        }
+      ],
+      "bridge_messages": {
+        "INDIVIDUAL": "Calm first, then decide.",
+        "PEOPLE_LEADER": "Regulate yourself before you regulate the room."
+      },
+      "role_specific_framing": {
+        "INDIVIDUAL": "Try two minutes of box breathing before your next hard conversation.",
+        "PEOPLE_LEADER": "Open tense meetings with a pause. It helps you as much as them."
+      },
+      "keywords": [
+        "stress",
+        "anxious",
+        "anxiety",
+        "breathing",
+        "calm",
+        "panic",
+        "worry",
+        "nervous",
+        "regulate",
+        "tense"
+      ]
     },
     {
-      "id": "COACH_REINFORCE", "slug": "making-change-stick", "title": "Making change stick",
+      "id": "COACH_REINFORCE",
+      "slug": "making-change-stick",
+      "title": "Making change stick",
       "summary": "Without reinforcement, people drift back to old habits. Recognition, measurement and feedback loops hold the new way in place.",
-      "role_tags": ["BOTH"],
+      "role_tags": [
+        "BOTH"
+      ],
       "source_url": "https://www.prosci.com/blog/reinforcement-the-r-in-adkar",
-      "citations": [{ "title": "Prosci: Reinforcement in ADKAR", "url": "https://www.prosci.com/blog/reinforcement-the-r-in-adkar" }],
-      "bridge_messages": { "INDIVIDUAL": "Notice when you slip back. That's the moment to reinforce.", "PEOPLE_LEADER": "What gets noticed gets repeated." },
-      "role_specific_framing": { "INDIVIDUAL": "Set yourself a weekly reminder to check you're still using the new way.", "PEOPLE_LEADER": "Build recognition into an existing meeting, not a new one." }
+      "citations": [
+        {
+          "title": "Prosci: Reinforcement in ADKAR",
+          "url": "https://www.prosci.com/blog/reinforcement-the-r-in-adkar"
+        }
+      ],
+      "bridge_messages": {
+        "INDIVIDUAL": "Notice when you slip back. That's the moment to reinforce.",
+        "PEOPLE_LEADER": "What gets noticed gets repeated."
+      },
+      "role_specific_framing": {
+        "INDIVIDUAL": "Set yourself a weekly reminder to check you're still using the new way.",
+        "PEOPLE_LEADER": "Build recognition into an existing meeting, not a new one."
+      },
+      "keywords": [
+        "stick",
+        "sustain",
+        "habit",
+        "slip",
+        "drift",
+        "old way",
+        "recognition",
+        "reward",
+        "backslide",
+        "embed"
+      ]
+    },
+    {
+      "id": "COACH_KOTTER",
+      "slug": "kotter-8-steps",
+      "title": "Kotter's 8 steps for leading change",
+      "summary": "Large changes tend to stall when urgency is low, the guiding group is weak or early wins are missing. The eight steps give a sequence to check against.",
+      "role_tags": [
+        "BOTH"
+      ],
+      "source_url": "https://www.icaew.com/technical/business/webinars-and-publications/special-reports/kotters-theory-of-change-management",
+      "citations": [
+        {
+          "title": "ICAEW: Kotter's theory of change management",
+          "url": "https://www.icaew.com/technical/business/webinars-and-publications/special-reports/kotters-theory-of-change-management"
+        }
+      ],
+      "keywords": [
+        "urgency",
+        "vision",
+        "coalition",
+        "quick wins",
+        "short-term wins",
+        "transformation",
+        "strategy",
+        "roadmap",
+        "sequence",
+        "steps"
+      ],
+      "bridge_messages": {
+        "INDIVIDUAL": "Big changes have a shape. Knowing it helps you see where yours is.",
+        "PEOPLE_LEADER": "Check which step your change skipped. That is usually where it stalls."
+      },
+      "role_specific_framing": {
+        "INDIVIDUAL": "Ask your leader which step the change is on now, so you know what to expect next.",
+        "PEOPLE_LEADER": "Plan one visible short-term win in the next 30 days and name it publicly when it lands."
+      }
+    },
+    {
+      "id": "COACH_LEWIN",
+      "slug": "lewin-unfreeze-refreeze",
+      "title": "Lewin's unfreeze, change, refreeze",
+      "summary": "People first need a reason to let go of the current way (unfreeze), then support while they try the new way (change), then structures that lock it in (refreeze).",
+      "role_tags": [
+        "BOTH"
+      ],
+      "source_url": "https://www.techtarget.com/whatis/definition/Kurt-Lewins-Change-Management-Model-Unfreeze-Change-Refreeze",
+      "citations": [
+        {
+          "title": "TechTarget: Lewin's change management model",
+          "url": "https://www.techtarget.com/whatis/definition/Kurt-Lewins-Change-Management-Model-Unfreeze-Change-Refreeze"
+        }
+      ],
+      "keywords": [
+        "unfreeze",
+        "refreeze",
+        "status quo",
+        "three stage",
+        "why change",
+        "current state",
+        "reason",
+        "case for change"
+      ],
+      "bridge_messages": {
+        "INDIVIDUAL": "Letting go of the old way is a step of its own.",
+        "PEOPLE_LEADER": "Skip the unfreeze and people will refreeze in the old shape."
+      },
+      "role_specific_framing": {
+        "INDIVIDUAL": "Write down why the old way no longer works. If you can't, ask someone who can.",
+        "PEOPLE_LEADER": "Share the case for change before the plan. People need the why to let go."
+      }
+    },
+    {
+      "id": "COACH_CHANGE_CURVE",
+      "slug": "change-curve",
+      "title": "The change curve",
+      "summary": "Reactions to change often move through shock, frustration and low mood before experimenting and acceptance. The dip is normal and usually temporary.",
+      "role_tags": [
+        "BOTH"
+      ],
+      "source_url": "https://www.ekrfoundation.org/5-stages-of-grief/change-curve/",
+      "citations": [
+        {
+          "title": "EKR Foundation: Kübler-Ross Change Curve",
+          "url": "https://www.ekrfoundation.org/5-stages-of-grief/change-curve/"
+        }
+      ],
+      "keywords": [
+        "curve",
+        "shock",
+        "denial",
+        "anger",
+        "frustration",
+        "depression",
+        "acceptance",
+        "emotions",
+        "dip",
+        "grief",
+        "sad",
+        "upset"
+      ],
+      "bridge_messages": {
+        "INDIVIDUAL": "A dip in mood after a change is common, not a sign you are failing.",
+        "PEOPLE_LEADER": "Expect a dip in morale and performance. Plan support for it rather than surprise."
+      },
+      "role_specific_framing": {
+        "INDIVIDUAL": "Name where you are on the curve today. Naming it makes it easier to move.",
+        "PEOPLE_LEADER": "Notice who is in the dip and give them time and contact, not more information."
+      }
+    },
+    {
+      "id": "COACH_INFLUENCE_MODEL",
+      "slug": "influence-model",
+      "title": "The influence model: four building blocks",
+      "summary": "People change behaviour when they understand and believe in the change, see leaders and peers model it, have the skills, and see systems that reinforce it.",
+      "role_tags": [
+        "BOTH"
+      ],
+      "source_url": "https://www.mckinsey.com/capabilities/people-and-organizational-performance/our-insights/the-four-building-blocks--of-change",
+      "citations": [
+        {
+          "title": "McKinsey: The four building blocks of change",
+          "url": "https://www.mckinsey.com/capabilities/people-and-organizational-performance/our-insights/the-four-building-blocks--of-change"
+        }
+      ],
+      "keywords": [
+        "role model",
+        "role modelling",
+        "mindset",
+        "behaviour",
+        "behavior",
+        "systems",
+        "incentives",
+        "skills",
+        "understanding",
+        "conviction",
+        "lead by example"
+      ],
+      "bridge_messages": {
+        "INDIVIDUAL": "Watch what leaders do, not just what they say. You can model it too.",
+        "PEOPLE_LEADER": "Your behaviour is the loudest message about the change."
+      },
+      "role_specific_framing": {
+        "INDIVIDUAL": "Pick one new behaviour and do it visibly this week.",
+        "PEOPLE_LEADER": "Check all four: story, role models, skills, systems. Fix the weakest first."
+      }
+    },
+    {
+      "id": "COACH_COMMUNICATE",
+      "slug": "communicating-change",
+      "title": "Communicating change well",
+      "summary": "People want to know why the change is happening, what it means for them and what will stay the same. Say it more than once, in more than one channel, and leave room for questions.",
+      "role_tags": [
+        "BOTH"
+      ],
+      "source_url": "https://www.prosci.com/blog/how-to-lead-change-management",
+      "citations": [
+        {
+          "title": "Prosci: How to lead change management",
+          "url": "https://www.prosci.com/blog/how-to-lead-change-management"
+        }
+      ],
+      "keywords": [
+        "communicate",
+        "communication",
+        "announce",
+        "announcement",
+        "message",
+        "email",
+        "town hall",
+        "tell my team",
+        "explain",
+        "why",
+        "what changes",
+        "talking points"
+      ],
+      "bridge_messages": {
+        "INDIVIDUAL": "It is fair to ask \"what does this mean for me?\"",
+        "PEOPLE_LEADER": "Answer \"what does this mean for me?\" before anything else."
+      },
+      "role_specific_framing": {
+        "INDIVIDUAL": "Write down your top three questions and bring them to your next one-to-one.",
+        "PEOPLE_LEADER": "Repeat the core message at least three times in different settings, and ask what people heard."
+      }
+    },
+    {
+      "id": "COACH_SPONSOR",
+      "slug": "active-sponsorship",
+      "title": "Active and visible sponsorship",
+      "summary": "Changes succeed more often when a senior sponsor stays visible, builds a coalition of leaders and talks directly to the people affected.",
+      "role_tags": [
+        "BOTH"
+      ],
+      "source_url": "https://www.prosci.com/resources/articles/primary-sponsors-role-and-importance",
+      "citations": [
+        {
+          "title": "Prosci: Primary sponsor's role and importance",
+          "url": "https://www.prosci.com/resources/articles/primary-sponsors-role-and-importance"
+        }
+      ],
+      "keywords": [
+        "sponsor",
+        "executive",
+        "senior leader",
+        "leadership support",
+        "visible",
+        "champion",
+        "backing",
+        "boss",
+        "stakeholder",
+        "exec"
+      ],
+      "bridge_messages": {
+        "INDIVIDUAL": "Knowing who is sponsoring the change tells you who can unblock it.",
+        "PEOPLE_LEADER": "You are a sponsor to your team, even if someone else sponsors the project."
+      },
+      "role_specific_framing": {
+        "INDIVIDUAL": "Find out who sponsors the change and what they have said about it.",
+        "PEOPLE_LEADER": "Ask your sponsor for one visible action, such as joining a team meeting, this month."
+      }
+    },
+    {
+      "id": "COACH_MANAGER_ROLE",
+      "slug": "manager-role-in-change",
+      "title": "The people manager's role in change",
+      "summary": "Employees most often want to hear about personal impact from their direct manager. Managers communicate, coach, advocate, spot resistance and reinforce.",
+      "role_tags": [
+        "BOTH"
+      ],
+      "source_url": "https://www.prosci.com/blog/enabling-managers-to-become-great-change-leaders",
+      "citations": [
+        {
+          "title": "Prosci: The role of people managers in change management",
+          "url": "https://www.prosci.com/blog/enabling-managers-to-become-great-change-leaders"
+        }
+      ],
+      "keywords": [
+        "manager",
+        "supervisor",
+        "team lead",
+        "coach",
+        "one-to-one",
+        "1:1",
+        "direct reports",
+        "middle manager",
+        "my role",
+        "frontline"
+      ],
+      "bridge_messages": {
+        "INDIVIDUAL": "Your manager is usually the best person to ask how the change affects you.",
+        "PEOPLE_LEADER": "Your team will look to you before they look to the announcement."
+      },
+      "role_specific_framing": {
+        "INDIVIDUAL": "Ask your manager: what will change for me, and what will stay the same?",
+        "PEOPLE_LEADER": "Book a short one-to-one with each person in the first two weeks of a change."
+      }
+    },
+    {
+      "id": "COACH_COACHING_ADKAR",
+      "slug": "coaching-through-change",
+      "title": "Coaching someone through change",
+      "summary": "Good change coaching starts by finding where the person is stuck, then matching the response: information for awareness, involvement for desire, training for knowledge, practice for ability.",
+      "role_tags": [
+        "PEOPLE_LEADER"
+      ],
+      "source_url": "https://prosci.com/blog/creating-successful-coaching-with-the-adkar-model",
+      "citations": [
+        {
+          "title": "Prosci: Creating successful coaching with the ADKAR model",
+          "url": "https://prosci.com/blog/creating-successful-coaching-with-the-adkar-model"
+        }
+      ],
+      "keywords": [
+        "coaching",
+        "coach",
+        "one-to-one",
+        "conversation",
+        "struggling",
+        "employee",
+        "support",
+        "help someone",
+        "questions to ask"
+      ],
+      "bridge_messages": {
+        "INDIVIDUAL": "Ask for the kind of help you need, not just more help.",
+        "PEOPLE_LEADER": "Diagnose before you prescribe."
+      },
+      "role_specific_framing": {
+        "INDIVIDUAL": "Tell your manager which part is hardest: knowing why, wanting to, knowing how or doing it.",
+        "PEOPLE_LEADER": "Ask \"on a scale of 1 to 5, how clear is the why?\" for each ADKAR step, then work on the lowest."
+      }
+    },
+    {
+      "id": "COACH_SATURATION",
+      "slug": "change-saturation",
+      "title": "Change saturation",
+      "summary": "When the amount of change outpaces people's capacity to absorb it, productivity, morale and adoption all fall. Saturation is a portfolio problem, not a personal weakness.",
+      "role_tags": [
+        "BOTH"
+      ],
+      "source_url": "https://prosci.com/change-saturation",
+      "citations": [
+        {
+          "title": "Prosci: Recognizing and dealing with change saturation",
+          "url": "https://prosci.com/change-saturation"
+        }
+      ],
+      "keywords": [
+        "saturation",
+        "too many changes",
+        "competing",
+        "portfolio",
+        "pile up",
+        "initiatives",
+        "projects",
+        "collision",
+        "timing",
+        "sequence"
+      ],
+      "bridge_messages": {
+        "INDIVIDUAL": "If it feels like too much at once, it may be too much at once.",
+        "PEOPLE_LEADER": "Count the changes landing on your team this quarter before adding another."
+      },
+      "role_specific_framing": {
+        "INDIVIDUAL": "List every change affecting you now. Ask which one matters most this month.",
+        "PEOPLE_LEADER": "Map changes by team and month. Push back on overlaps with evidence."
+      }
+    },
+    {
+      "id": "COACH_BURNOUT",
+      "slug": "recognizing-burnout",
+      "title": "Recognizing burnout",
+      "summary": "Burnout comes from chronic workplace stress that has not been managed. It shows as exhaustion, mental distance or cynicism, and reduced effectiveness.",
+      "role_tags": [
+        "BOTH"
+      ],
+      "source_url": "https://www.who.int/news/item/28-05-2019-burn-out-an-occupational-phenomenon-international-classification-of-diseases",
+      "citations": [
+        {
+          "title": "WHO: Burn-out an occupational phenomenon",
+          "url": "https://www.who.int/news/item/28-05-2019-burn-out-an-occupational-phenomenon-international-classification-of-diseases"
+        }
+      ],
+      "keywords": [
+        "burnout",
+        "burned out",
+        "exhausted",
+        "cynical",
+        "numb",
+        "drained",
+        "tired all the time",
+        "can't cope",
+        "chronic stress",
+        "depleted"
+      ],
+      "bridge_messages": {
+        "INDIVIDUAL": "Exhaustion and cynicism are signals to act on, not to push through.",
+        "PEOPLE_LEADER": "Burnout is a workload and system problem first. Look there before resilience training."
+      },
+      "role_specific_framing": {
+        "INDIVIDUAL": "If you notice all three signs, talk to your manager or your employee assistance service this week.",
+        "PEOPLE_LEADER": "Ask: what can we stop, delay or simplify? Then actually stop it."
+      }
+    },
+    {
+      "id": "COACH_RESILIENCE",
+      "slug": "building-resilience",
+      "title": "Building resilience",
+      "summary": "Resilience is a set of skills anyone can grow: connection with others, looking after your body, finding purpose and keeping perspective.",
+      "role_tags": [
+        "BOTH"
+      ],
+      "source_url": "https://www.apa.org/topics/resilience/building-your-resilience",
+      "citations": [
+        {
+          "title": "American Psychological Association: Building your resilience",
+          "url": "https://www.apa.org/topics/resilience/building-your-resilience"
+        }
+      ],
+      "keywords": [
+        "resilience",
+        "bounce back",
+        "cope",
+        "coping",
+        "setback",
+        "tough time",
+        "hard",
+        "struggle",
+        "perspective",
+        "wellbeing",
+        "well-being"
+      ],
+      "bridge_messages": {
+        "INDIVIDUAL": "Resilience is learned, not fixed.",
+        "PEOPLE_LEADER": "Teams are resilient when people stay connected. Protect the time for it."
+      },
+      "role_specific_framing": {
+        "INDIVIDUAL": "Pick one area this week: connection, wellness, purpose or perspective. Do one small thing in it.",
+        "PEOPLE_LEADER": "Keep one regular team ritual going through the change, even a short one."
+      }
+    },
+    {
+      "id": "COACH_UNCERTAINTY",
+      "slug": "coping-with-uncertainty",
+      "title": "Coping with uncertainty",
+      "summary": "Not knowing is often harder than bad news. Focusing on what you can control, limiting news-checking and keeping routines helps.",
+      "role_tags": [
+        "BOTH"
+      ],
+      "source_url": "https://www.apa.org/topics/stress/uncertainty",
+      "citations": [
+        {
+          "title": "American Psychological Association: Stress of uncertainty",
+          "url": "https://www.apa.org/topics/stress/uncertainty"
+        }
+      ],
+      "keywords": [
+        "uncertainty",
+        "unknown",
+        "unclear",
+        "ambiguity",
+        "don't know",
+        "waiting",
+        "rumor",
+        "rumour",
+        "what next",
+        "limbo",
+        "future",
+        "job security"
+      ],
+      "bridge_messages": {
+        "INDIVIDUAL": "You don't need certainty to take the next small step.",
+        "PEOPLE_LEADER": "Say what you know, what you don't, and when you'll know more."
+      },
+      "role_specific_framing": {
+        "INDIVIDUAL": "Write two lists: what you can control and what you can't. Act on one item from the first.",
+        "PEOPLE_LEADER": "Set a date for the next update, even if the update is \"no news yet\". Then keep it."
+      }
+    },
+    {
+      "id": "COACH_NAME_IT",
+      "slug": "name-the-feeling",
+      "title": "Name it to tame it",
+      "summary": "Putting a feeling into words, even silently, reduces the brain's alarm response. A short label like \"I feel anxious about this\" can lower its intensity.",
+      "role_tags": [
+        "BOTH"
+      ],
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3444304",
+      "citations": [
+        {
+          "title": "Torre & Lieberman: Putting feelings into words (affect labeling)",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3444304"
+        }
+      ],
+      "keywords": [
+        "emotion",
+        "feelings",
+        "label",
+        "angry",
+        "frustrated",
+        "upset",
+        "reaction",
+        "triggered",
+        "name",
+        "emotional",
+        "mood"
+      ],
+      "bridge_messages": {
+        "INDIVIDUAL": "Saying \"I feel frustrated\" out loud can make the feeling smaller.",
+        "PEOPLE_LEADER": "Name the feeling in the room before you solve the problem."
+      },
+      "role_specific_framing": {
+        "INDIVIDUAL": "Before reacting, finish this sentence: \"Right now I feel…\".",
+        "PEOPLE_LEADER": "Try: \"It sounds like this feels frustrating. Is that right?\" Then pause."
+      }
+    },
+    {
+      "id": "COACH_SELF_COMPASSION",
+      "slug": "self-compassion",
+      "title": "Self-compassion when change is hard",
+      "summary": "Treating yourself with the kindness you'd give a friend, remembering that struggle is shared, and noticing feelings without judgment supports learning and motivation.",
+      "role_tags": [
+        "BOTH"
+      ],
+      "source_url": "https://self-compassion.org/articles/what-is-self-compassion/",
+      "citations": [
+        {
+          "title": "Self-Compassion.org: What is self-compassion?",
+          "url": "https://self-compassion.org/articles/what-is-self-compassion/"
+        }
+      ],
+      "keywords": [
+        "self-compassion",
+        "kind",
+        "critic",
+        "failure",
+        "not good enough",
+        "imposter",
+        "guilt",
+        "shame",
+        "hard on myself",
+        "mistakes"
+      ],
+      "bridge_messages": {
+        "INDIVIDUAL": "Being kind to yourself isn't letting yourself off the hook. It helps you keep going.",
+        "PEOPLE_LEADER": "Model kindness about mistakes. People learn faster when they aren't afraid of failing."
+      },
+      "role_specific_framing": {
+        "INDIVIDUAL": "When you slip, ask: what would I say to a friend here? Say that to yourself.",
+        "PEOPLE_LEADER": "Share one mistake you made learning the new way, and what you learned."
+      }
+    },
+    {
+      "id": "COACH_GROWTH_MINDSET",
+      "slug": "growth-mindset",
+      "title": "Growth mindset for new skills",
+      "summary": "Believing abilities can grow with effort, good strategies and help from others makes people more willing to try new ways and learn from setbacks.",
+      "role_tags": [
+        "BOTH"
+      ],
+      "source_url": "https://www.iths.org/wp-content/uploads/What-Having-a-Growth-Mindset-Actually-Means.pdf",
+      "citations": [
+        {
+          "title": "Dweck, Harvard Business Review: What having a growth mindset actually means",
+          "url": "https://www.iths.org/wp-content/uploads/What-Having-a-Growth-Mindset-Actually-Means.pdf"
+        }
+      ],
+      "keywords": [
+        "growth mindset",
+        "fixed mindset",
+        "learning",
+        "new skill",
+        "can't do it",
+        "not good at",
+        "improve",
+        "practice",
+        "yet",
+        "confidence"
+      ],
+      "bridge_messages": {
+        "INDIVIDUAL": "\"I can't do it yet\" is a different sentence from \"I can't do it\".",
+        "PEOPLE_LEADER": "Praise effort and strategy, not just results."
+      },
+      "role_specific_framing": {
+        "INDIVIDUAL": "Add \"yet\" to the end of your next \"I can't…\".",
+        "PEOPLE_LEADER": "When someone struggles, ask what strategy they tried, and suggest one more."
+      }
+    },
+    {
+      "id": "COACH_SMALL_WINS",
+      "slug": "small-wins",
+      "title": "The power of small wins",
+      "summary": "Making progress on meaningful work, even a small step, is one of the strongest boosts to motivation and mood at work.",
+      "role_tags": [
+        "BOTH"
+      ],
+      "source_url": "https://www.hbs.edu/faculty/Pages/item.aspx?num=40244",
+      "citations": [
+        {
+          "title": "Amabile & Kramer, Harvard Business School: The power of small wins",
+          "url": "https://www.hbs.edu/faculty/Pages/item.aspx?num=40244"
+        }
+      ],
+      "keywords": [
+        "small wins",
+        "progress",
+        "motivation",
+        "momentum",
+        "quick win",
+        "celebrate",
+        "unmotivated",
+        "morale",
+        "stuck",
+        "energy"
+      ],
+      "bridge_messages": {
+        "INDIVIDUAL": "A small step forward today counts.",
+        "PEOPLE_LEADER": "Make progress visible. It fuels the next step."
+      },
+      "role_specific_framing": {
+        "INDIVIDUAL": "At the end of the day, write down one thing that moved forward.",
+        "PEOPLE_LEADER": "End each team meeting by naming one win from the week, however small."
+      }
+    },
+    {
+      "id": "COACH_IF_THEN",
+      "slug": "if-then-plans",
+      "title": "If-then plans for new habits",
+      "summary": "Linking a new action to a specific situation (\"If it's Monday 9am, then I open the new dashboard\") makes it much more likely you'll follow through.",
+      "role_tags": [
+        "BOTH"
+      ],
+      "source_url": "https://cancercontrol.cancer.gov/brp/research/constructs/implementation-intentions",
+      "citations": [
+        {
+          "title": "National Cancer Institute: Implementation intentions",
+          "url": "https://cancercontrol.cancer.gov/brp/research/constructs/implementation-intentions"
+        }
+      ],
+      "keywords": [
+        "habit",
+        "routine",
+        "remember",
+        "forget",
+        "follow through",
+        "plan",
+        "new behaviour",
+        "new behavior",
+        "trigger",
+        "cue",
+        "procrastinate"
+      ],
+      "bridge_messages": {
+        "INDIVIDUAL": "Decide when and where, not just what.",
+        "PEOPLE_LEADER": "Help people attach the new way to a moment they already have."
+      },
+      "role_specific_framing": {
+        "INDIVIDUAL": "Write one sentence: \"If [situation], then I will [new action].\"",
+        "PEOPLE_LEADER": "In your next huddle, have each person write one if-then plan for the new process."
+      }
+    },
+    {
+      "id": "COACH_SBI",
+      "slug": "feedback-sbi",
+      "title": "Giving feedback with Situation-Behavior-Impact",
+      "summary": "Describing the situation, the specific behaviour and its impact keeps feedback factual and easier to hear, whether it is praise or correction.",
+      "role_tags": [
+        "BOTH"
+      ],
+      "source_url": "https://www.ccl.org/articles/leading-effectively-articles/closing-the-gap-between-intent-vs-impact-sbii/",
+      "citations": [
+        {
+          "title": "Center for Creative Leadership: Situation-Behavior-Impact",
+          "url": "https://www.ccl.org/articles/leading-effectively-articles/closing-the-gap-between-intent-vs-impact-sbii/"
+        }
+      ],
+      "keywords": [
+        "feedback",
+        "sbi",
+        "criticism",
+        "praise",
+        "correct",
+        "difficult conversation",
+        "tell someone",
+        "performance",
+        "impact",
+        "intent"
+      ],
+      "bridge_messages": {
+        "INDIVIDUAL": "Specific feedback is easier to give and easier to hear.",
+        "PEOPLE_LEADER": "Feedback on the new way is how it becomes the normal way."
+      },
+      "role_specific_framing": {
+        "INDIVIDUAL": "Next time you thank someone, name the situation, what they did and the difference it made.",
+        "PEOPLE_LEADER": "Use SBI to recognise one person using the new process this week."
+      }
+    },
+    {
+      "id": "COACH_LISTENING",
+      "slug": "listen-to-understand",
+      "title": "Listening to understand",
+      "summary": "In change, people often need to be heard before they can move. Listening to understand means paying attention, reflecting back and holding off on fixing.",
+      "role_tags": [
+        "BOTH"
+      ],
+      "source_url": "https://ccl.org/leadership-solutions/leadership-topics/listen-to-understand",
+      "citations": [
+        {
+          "title": "Center for Creative Leadership: Listen to understand",
+          "url": "https://ccl.org/leadership-solutions/leadership-topics/listen-to-understand"
+        }
+      ],
+      "keywords": [
+        "listen",
+        "listening",
+        "hear",
+        "heard",
+        "empathy",
+        "understand",
+        "concerns",
+        "venting",
+        "complaints",
+        "conversation",
+        "questions"
+      ],
+      "bridge_messages": {
+        "INDIVIDUAL": "Feeling heard often matters more than getting a fix.",
+        "PEOPLE_LEADER": "Listen first. People accept decisions better when they feel heard."
+      },
+      "role_specific_framing": {
+        "INDIVIDUAL": "In your next tough conversation, repeat back what you heard before you reply.",
+        "PEOPLE_LEADER": "Hold a 15-minute listening session: you only ask questions and take notes."
+      }
+    },
+    {
+      "id": "COACH_FAIR_PROCESS",
+      "slug": "fair-process",
+      "title": "Fair process: engage, explain, expect",
+      "summary": "People are more likely to commit to a decision, even one they disagree with, when they were consulted, the reasoning was explained and expectations are clear.",
+      "role_tags": [
+        "BOTH"
+      ],
+      "source_url": "https://www.insead.edu/faculty-research/publications/journal-articles/fair-process-managing-knowledge-economy-best-hbr",
+      "citations": [
+        {
+          "title": "Kim & Mauborgne, INSEAD/HBR: Fair process",
+          "url": "https://www.insead.edu/faculty-research/publications/journal-articles/fair-process-managing-knowledge-economy-best-hbr"
+        }
+      ],
+      "keywords": [
+        "fair",
+        "fairness",
+        "unfair",
+        "decision",
+        "involve",
+        "consult",
+        "explain",
+        "buy-in",
+        "commitment",
+        "disagree",
+        "input"
+      ],
+      "bridge_messages": {
+        "INDIVIDUAL": "You may not agree with a decision, but you can ask how it was made.",
+        "PEOPLE_LEADER": "How a decision was made matters as much as what it was."
+      },
+      "role_specific_framing": {
+        "INDIVIDUAL": "If a decision feels unfair, ask what input was used and what would have changed it.",
+        "PEOPLE_LEADER": "Before deciding, ask for input. After, explain the reasoning and what you expect."
+      }
+    },
+    {
+      "id": "COACH_TRUST",
+      "slug": "building-trust",
+      "title": "Building trust during change",
+      "summary": "Trust grows when leaders recognise good work, share information widely, show vulnerability by asking for help and give people a say in how they work.",
+      "role_tags": [
+        "BOTH"
+      ],
+      "source_url": "https://cleo.rutgers.edu/articles/the-neuroscience-of-trust-management-behaviors-that-foster-employee-engagement/",
+      "citations": [
+        {
+          "title": "Rutgers CLEO: The neuroscience of trust (Zak, HBR)",
+          "url": "https://cleo.rutgers.edu/articles/the-neuroscience-of-trust-management-behaviors-that-foster-employee-engagement/"
+        }
+      ],
+      "keywords": [
+        "trust",
+        "credibility",
+        "honest",
+        "transparent",
+        "transparency",
+        "believe",
+        "skeptical",
+        "integrity",
+        "relationship",
+        "share information"
+      ],
+      "bridge_messages": {
+        "INDIVIDUAL": "Trust goes both ways. Small honest moments build it.",
+        "PEOPLE_LEADER": "People trust what you share, not what you hold back."
+      },
+      "role_specific_framing": {
+        "INDIVIDUAL": "Tell your manager one thing you need to know to trust the change.",
+        "PEOPLE_LEADER": "Share one piece of information you would normally keep to yourself, and ask for help with one thing."
+      }
+    },
+    {
+      "id": "COACH_LAYOFFS",
+      "slug": "after-layoffs",
+      "title": "Leading after layoffs",
+      "summary": "People who stay after layoffs often feel guilt, fear and lower trust. Honest communication, a clear path forward and acknowledging the loss help a team recover.",
+      "role_tags": [
+        "BOTH"
+      ],
+      "source_url": "https://www.shrm.org/topics-tools/news/employee-relations/supporting-employees-remain-layoffs",
+      "citations": [
+        {
+          "title": "SHRM: Supporting employees who remain after layoffs",
+          "url": "https://www.shrm.org/topics-tools/news/employee-relations/supporting-employees-remain-layoffs"
+        }
+      ],
+      "keywords": [
+        "layoff",
+        "layoffs",
+        "redundancy",
+        "restructure",
+        "job cuts",
+        "downsizing",
+        "survivor",
+        "let go",
+        "reorg",
+        "reorganization",
+        "fired"
+      ],
+      "bridge_messages": {
+        "INDIVIDUAL": "It's normal to feel relief and guilt at the same time.",
+        "PEOPLE_LEADER": "Acknowledge the loss before you talk about the future."
+      },
+      "role_specific_framing": {
+        "INDIVIDUAL": "If you're worried about your role, ask your manager directly what is known.",
+        "PEOPLE_LEADER": "Talk with each team member individually in the first week. Ask how they are, not just what they're working on."
+      }
+    },
+    {
+      "id": "COACH_CHANGE_AGENTS",
+      "slug": "change-champions",
+      "title": "Change champions and agent networks",
+      "summary": "A network of peers who understand the change, give feedback and help colleagues on the ground can spread adoption faster than top-down messages alone.",
+      "role_tags": [
+        "BOTH"
+      ],
+      "source_url": "https://prosci.com/blog/does-your-project-need-a-change-agent-network",
+      "citations": [
+        {
+          "title": "Prosci: Does your project need a change agent network?",
+          "url": "https://prosci.com/blog/does-your-project-need-a-change-agent-network"
+        }
+      ],
+      "keywords": [
+        "champion",
+        "champions",
+        "change agent",
+        "super user",
+        "network",
+        "peer",
+        "ambassador",
+        "early adopter",
+        "advocate",
+        "pilot"
+      ],
+      "bridge_messages": {
+        "INDIVIDUAL": "Peers who have tried the new way are often the best people to ask.",
+        "PEOPLE_LEADER": "Find the people others already go to for help, and invite them in early."
+      },
+      "role_specific_framing": {
+        "INDIVIDUAL": "If you have figured out a shortcut, share it. You might be a champion already.",
+        "PEOPLE_LEADER": "Name one champion per team and give them a direct line to the project."
+      }
+    },
+    {
+      "id": "COACH_MEASURE",
+      "slug": "measuring-adoption",
+      "title": "Measuring adoption",
+      "summary": "A change only delivers results if people use it. Track speed of adoption, how widely it is used and how well people use it, not just whether it launched.",
+      "role_tags": [
+        "BOTH"
+      ],
+      "source_url": "https://www.prosci.com/blog/metrics-for-measuring-change-management",
+      "citations": [
+        {
+          "title": "Prosci: Metrics for measuring change management",
+          "url": "https://www.prosci.com/blog/metrics-for-measuring-change-management"
+        }
+      ],
+      "keywords": [
+        "measure",
+        "metrics",
+        "adoption",
+        "usage",
+        "kpi",
+        "data",
+        "track",
+        "progress",
+        "results",
+        "roi",
+        "proficiency",
+        "dashboard"
+      ],
+      "bridge_messages": {
+        "INDIVIDUAL": "Knowing how you're doing with the new way helps you improve it.",
+        "PEOPLE_LEADER": "Launch is not landing. Measure use, not just go-live."
+      },
+      "role_specific_framing": {
+        "INDIVIDUAL": "Track your own use of the new way for two weeks. Notice what gets in the way.",
+        "PEOPLE_LEADER": "Pick one adoption measure, share it weekly with the team, and celebrate when it moves."
+      }
+    },
+    {
+      "id": "COACH_PRIORITIZE",
+      "slug": "prioritizing-under-change",
+      "title": "Prioritizing when everything is changing",
+      "summary": "Sorting work by urgency and importance makes clear what to do now, what to schedule, what to hand off and what to drop.",
+      "role_tags": [
+        "BOTH"
+      ],
+      "source_url": "https://www.techtarget.com/whatis/definition/Eisenhower-Matrix",
+      "citations": [
+        {
+          "title": "TechTarget: Eisenhower Matrix",
+          "url": "https://www.techtarget.com/whatis/definition/Eisenhower-Matrix"
+        }
+      ],
+      "keywords": [
+        "prioritize",
+        "prioritise",
+        "priorities",
+        "urgent",
+        "important",
+        "time management",
+        "busy",
+        "to-do",
+        "juggling",
+        "focus",
+        "drop",
+        "say no"
+      ],
+      "bridge_messages": {
+        "INDIVIDUAL": "Not everything urgent is important.",
+        "PEOPLE_LEADER": "Make it safe for your team to drop things."
+      },
+      "role_specific_framing": {
+        "INDIVIDUAL": "Sort today's list into: do now, schedule, hand off, drop. Drop at least one.",
+        "PEOPLE_LEADER": "Ask your team what they would stop doing to make room for the change, and agree on one."
+      }
+    },
+    {
+      "id": "COACH_MISSIONS",
+      "slug": "neutral-zone-leadership",
+      "title": "Leading through the neutral zone",
+      "summary": "Between the old way ending and the new way working, people feel confused and productivity dips. Short-term goals, extra communication and temporary structures help.",
+      "role_tags": [
+        "BOTH"
+      ],
+      "source_url": "https://wmbridges.com/about/what-is-transition/",
+      "citations": [
+        {
+          "title": "William Bridges Associates: What is transition?",
+          "url": "https://wmbridges.com/about/what-is-transition/"
+        }
+      ],
+      "keywords": [
+        "neutral zone",
+        "in between",
+        "confusion",
+        "limbo",
+        "interim",
+        "temporary",
+        "messy middle",
+        "dip",
+        "productivity"
+      ],
+      "bridge_messages": {
+        "INDIVIDUAL": "The messy middle is where new ideas often show up.",
+        "PEOPLE_LEADER": "Give people short horizons when the long one is foggy."
+      },
+      "role_specific_framing": {
+        "INDIVIDUAL": "Set one goal for the next two weeks, not the next year.",
+        "PEOPLE_LEADER": "Set two-week goals and hold a short weekly check-in until the new way is stable."
+      }
     }
   ]
 }

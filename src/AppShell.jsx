@@ -6,6 +6,7 @@ import { useAppState } from './AppState.jsx';
 import { FOCUS } from './components/ui.jsx';
 import { ROLE_LABELS } from './lib/labels.js';
 import { hasUnsavedWork } from './lib/planProgress.js';
+import { InstallButton, UpdateBanner } from './components/AppUpdates.jsx';
 import DiagnosePage from './pages/DiagnosePage.jsx';
 import DoNextPage from './pages/DoNextPage.jsx';
 import ChangeMapPage from './pages/ChangeMapPage.jsx';
@@ -17,6 +18,7 @@ import CoachPage from './pages/CoachPage.jsx';
 import CoachTopicPage from './pages/CoachTopicPage.jsx';
 import PlanPage from './pages/PlanPage.jsx';
 import TeamPage from './pages/TeamPage.jsx';
+import ImportPage from './pages/ImportPage.jsx';
 
 const ICONS = { 'map-pin': MapPin, map: Map, 'arrow-right': ArrowRight, tool: Wrench, wave: Waves, repeat: Repeat2, sparkle: Sparkles, clipboard: Clipboard, users: Users };
 
@@ -187,11 +189,13 @@ function Layout() {
           <div className="flex flex-wrap items-center gap-2">
             <RoleToggle options={roleOptions} />
             <ReduceMotionToggle />
+            <InstallButton />
           </div>
         </div>
         <nav aria-label="Main" className="flex gap-1 overflow-x-auto px-4 pb-2 md:hidden">
           <NavItems items={items} compact />
         </nav>
+        <UpdateBanner />
         <SaveReminder />
       </header>
       <div className="sr-only" aria-live="polite" role="status">{announcement}</div>
@@ -215,6 +219,7 @@ function Layout() {
             <Route path="/coach/:topicSlug" element={<CoachTopicPage />} />
             <Route path="/plan" element={<PlanPage />} />
             <Route path="/team" element={<TeamPage />} />
+            <Route path="/import" element={<ImportPage />} />
             <Route path="*" element={<Navigate to="/diagnose" replace />} />
           </Routes>
         </main>

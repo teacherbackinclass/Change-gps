@@ -4,6 +4,7 @@ import { Search } from 'lucide-react';
 import { useConfig } from '../ConfigContext.jsx';
 import { useAppState } from '../AppState.jsx';
 import { matchesRegulate, searchCoach } from '../lib/coachSearch.js';
+import { ROLE_LABELS } from '../lib/labels.js';
 import { Card, FOCUS, PageHeader, SectionLabel } from '../components/ui.jsx';
 
 function ResultCard({ item }) {
@@ -28,16 +29,16 @@ export default function CoachPage() {
   const { coach_library } = useConfig();
   const { state } = useAppState();
   const [query, setQuery] = useState('');
-  const { results, closest } = useMemo(() => searchCoach(coach_library.items, query, state.role), [coach_library, query, state.role]);
+  const { results, closest, otherRole } = useMemo(() => searchCoach(coach_library.items, query, state.role), [coach_library, query, state.role]);
   const showRegulate = matchesRegulate(query);
 
   return (
     <div className="max-w-3xl">
-      <PageHeader title="Mode A Coach" subtitle="Search a sourced library of change guidance. Every answer links to where it came from." />
+      <PageHeader title="Mode A Coach" subtitle={`Search ${coach_library.items.length} sourced guides on leading and living through change. Every answer links to where it came from.`} />
       <div className="relative">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
         <label htmlFor="coach-search" className="sr-only">Search the coach library</label>
-        <input id="coach-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="e.g. resistance, overwhelmed, making it stick"
+        <input id="coach-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="e.g. my team is pushing back, too much change, layoffs, new habits"
           className={`w-full rounded-xl border border-slate-300 bg-white py-3 pl-10 pr-3 text-sm shadow-sm ${FOCUS}`} />
       </div>
       <div className="mt-5 space-y-4" aria-live="polite">
@@ -49,7 +50,7 @@ export default function CoachPage() {
         )}
         {results.length > 0 ? (
           results.map((item) => <ResultCard key={item.id} item={item} />)
-        ) : (
+        ) : otherRole.length === 0 && (
           <>
             <Card>
               <p className="font-semibold text-slate-900">No sourced match found.</p>
@@ -57,6 +58,12 @@ export default function CoachPage() {
             </Card>
             <SectionLabel>Closest items</SectionLabel>
             {closest.map((item) => <ResultCard key={item.id} item={item} />)}
+          </>
+        )}
+        {otherRole.length > 0 && (
+          <>
+            <SectionLabel>Also matching, written for {state.role === 'INDIVIDUAL' ? ROLE_LABELS.PEOPLE_LEADER : ROLE_LABELS.INDIVIDUAL}s</SectionLabel>
+            {otherRole.map((item) => <ResultCard key={item.id} item={item} />)}
           </>
         )}
       </div>

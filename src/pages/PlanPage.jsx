@@ -6,6 +6,8 @@ import { parsePlanImport } from '../lib/planItems.js';
 import { PERSONAS, READINESS, readinessBand } from '../data/personas.js';
 import { checkInDate, checkInIcs, checkInStatus, formatDate, planProgress } from '../lib/planProgress.js';
 import ShareSummary from '../components/ShareSummary.jsx';
+import MoveDevices, { planFileName } from '../components/MoveDevices.jsx';
+import { buildPlanPayload } from '../lib/planTransfer.js';
 import SnapshotView, { hasRichView } from '../components/SnapshotView.jsx';
 import { BARRIER_LABELS, BRIDGES_LABELS, ZONE_LABELS, ROUTE_LABELS, ROLE_LABELS, label } from '../lib/labels.js';
 import { Button, Card, FOCUS, LinkButton, PageHeader, SectionLabel } from '../components/ui.jsx';
@@ -98,8 +100,7 @@ export default function PlanPage() {
   };
 
   const exportJson = () => {
-    const payload = { format: 'change-gps-plan', format_version: 1, plan_id: state.planId, role: state.role, exported_at: new Date().toISOString(), diagnosis: d, items, reflection: state.reflection ?? '' };
-    downloadFile(`change-gps-plan-${state.planId.slice(0, 8)}.json`, JSON.stringify(payload, null, 2), 'application/json');
+    downloadFile(planFileName(state.planId), JSON.stringify(buildPlanPayload(state), null, 2), 'application/json');
   };
 
   const rows = d ? [
@@ -197,6 +198,8 @@ export default function PlanPage() {
           className={`no-print mt-3 w-full rounded-lg border border-slate-300 bg-white p-3 text-sm text-slate-800 ${FOCUS}`} />
         {state.reflection?.trim() && <p className="print-only mt-2 whitespace-pre-wrap text-slate-800" data-testid="reflection-print">{state.reflection}</p>}
       </section>
+
+      <MoveDevices onDownload={exportJson} />
 
       <ShareSummary />
 
