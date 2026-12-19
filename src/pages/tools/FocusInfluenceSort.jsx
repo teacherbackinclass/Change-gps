@@ -1,182 +1,96 @@
-import React, { useMemo, useState } from 'react';
-import { Plus, X } from 'lucide-react';
-import { useAppState } from '../../components/AppState';
+import { useState } from 'react';
+import { X } from 'lucide-react';
+import { useAppState } from '../../AppState.jsx';
+import { Button, Card, FOCUS, SavedNote, SectionLabel } from '../../components/ui.jsx';
+import { Field, inputCls } from './fields.jsx';
 
 const BUCKETS = [
-  { id: 'control',   label: 'I control this',    color: 'border-teal-200 bg-teal-50',   badge: 'bg-teal-100 text-teal-800'   },
-  { id: 'influence', label: 'I can influence this', color: 'border-indigo-200 bg-indigo-50', badge: 'bg-indigo-100 text-indigo-800' },
-  { id: 'help',      label: 'I need help with this', color: 'border-amber-200 bg-amber-50',  badge: 'bg-amber-100 text-amber-800'  },
+  { id: 'CONTROL', label: 'I control', cls: 'border-teal-300 bg-teal-50 text-teal-900' },
+  { id: 'INFLUENCE', label: 'I can influence', cls: 'border-sky-300 bg-sky-50 text-sky-900' },
+  { id: 'HELP', label: 'I need help with this', cls: 'border-amber-300 bg-amber-50 text-amber-900' },
 ];
+let nextId = 1;
 
-export default function FocusInfluenceSort({ topic, role }) {
+export default function FocusInfluenceSort() {
   const { dispatch } = useAppState();
-  const [inputText,  setInputText]  = useState('');
-  const [items,      setItems]      = useState([]);
-  const [action,     setAction]     = useState('');
-  const [need,       setNeed]       = useState('');
-  const [saved,      setSaved]      = useState(false);
+  const [items, setItems] = useState([]);
+  const [draft, setDraft] = useState('');
+  const [action, setAction] = useState('');
+  const [need, setNeed] = useState('');
+  const [saved, setSaved] = useState(false);
+  const allSorted = items.length > 0 && items.every((i) => i.bucket);
+  const inBucket = (b) => items.filter((i) => i.bucket === b);
+  const canSave = allSorted && action.trim();
 
-  const addItem = () => {
-    const text = inputText.trim();
-    if (!text) return;
-    setItems(prev => [...prev, { id: Date.now(), text, bucket: null }]);
-    setInputText('');
+  const add = (e) => {
+    e.preventDefault();
+    if (!draft.trim()) return;
+    setItems((xs) => [...xs, { id: nextId++, text: draft.trim(), bucket: null }]);
+    setDraft('');
     setSaved(false);
   };
-
-  const removeItem  = (id)         => setItems(prev => prev.filter(x => x.id !== id));
-  const assignBucket = (id, bucket) => {
-    setItems(prev => prev.map(x => x.id === id ? { ...x, bucket } : x));
-    setSaved(false);
-  };
-
-  const unsorted = items.filter(x => !x.bucket);
-  const sorted   = useMemo(() => ({
-    control:   items.filter(x => x.bucket === 'control'),
-    influence: items.filter(x => x.bucket === 'influence'),
-    help:      items.filter(x => x.bucket === 'help'),
-  }), [items]);
-
-  const canSave = items.length > 0 && unsorted.length === 0 && action.trim();
-
-  const handleSave = () => {
-    dispatch({
-      type: 'SAVE_PLAN_ITEM',
-      payload: {
-        key:   `FOCUS_INFLUENCE_${Date.now()}`,
-        value: {
-          id:        `FOCUS_INFLUENCE_${Date.now()}`,
-          title:     'Focus & influence sort',
-          why:       `Prioritized action: ${action}`,
-          steps:     [
-            action && `Action: ${action}`,
-            need   && `What I need: ${need}`,
-            `I control (${sorted.control.length}): ${sorted.control.map(x => x.text).join(', ') || '—'}`,
-            `I can influence (${sorted.influence.length}): ${sorted.influence.map(x => x.text).join(', ') || '—'}`,
-            `Need help (${sorted.help.length}): ${sorted.help.map(x => x.text).join(', ') || '—'}`,
-          ].filter(Boolean),
-          source:    'TOOL_INTERACTIVE',
-          toolId:    'TOOL_FOCUS_INFLUENCE',
-          outputs:   { FOCUS_INFLUENCE: { iControl: sorted.control.map(x => x.text), iCanInfluence: sorted.influence.map(x => x.text), iNeedHelp: sorted.help.map(x => x.text), prioritizedAction: action, whatINeed: need } },
-          createdAt: new Date().toISOString(),
-        },
-      },
-    });
-    setSaved(true);
-  };
+  const sort = (id, bucket) => { setItems((xs) => xs.map((x) => (x.id === id ? { ...x, bucket } : x))); setSaved(false); };
 
   return (
-    <div className="space-y-5">
-      <div className="p-4 rounded-xl bg-indigo-50 border border-indigo-100 text-sm text-indigo-900">
-        {role === 'PEOPLE_LEADER'
-          ? 'Sort what\'s in your team\'s way. Focus your energy on the levers you actually have.'
-          : 'List what\'s on your mind. Sort each one. Focus on what you control first.'}
-      </div>
-
-      {/* add item */}
-      <div className="flex gap-2">
-        <input
-          value={inputText}
-          onChange={e => setInputText(e.target.value)}
-          onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addItem(); } }}
-          placeholder="Add a concern, task, or blocker…"
-          className="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 focus:outline-none"
-        />
-        <button
-          onClick={addItem}
-          className="px-4 py-2 rounded-xl bg-indigo-600 text-white font-semibold text-sm hover:bg-indigo-700 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none"
-        >
-          Add
-        </button>
-      </div>
-
-      {/* unsorted items */}
-      {unsorted.length > 0 && (
-        <div>
-          <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Sort these ({unsorted.length})</p>
-          <div className="space-y-2">
-            {unsorted.map(item => (
-              <div key={item.id} className="p-3 rounded-xl border border-slate-200 bg-white">
-                <div className="flex items-center justify-between gap-2 mb-2">
-                  <span className="text-sm text-slate-800">{item.text}</span>
-                  <button onClick={() => removeItem(item.id)} className="text-slate-300 hover:text-rose-500">
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
-                <div className="flex gap-2 flex-wrap">
-                  {BUCKETS.map(b => (
-                    <button
-                      key={b.id}
-                      onClick={() => assignBucket(item.id, b.id)}
-                      className={`px-2.5 py-1 rounded-lg text-xs font-semibold border focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none ${b.badge}`}
-                    >
-                      {b.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* sorted buckets */}
+    <Card>
+      <form onSubmit={add} className="flex gap-2">
+        <label htmlFor="fis-add" className="sr-only">Add a worry or task</label>
+        <input id="fis-add" className={inputCls} placeholder="Add a worry, task or question" value={draft} onChange={(e) => setDraft(e.target.value)} />
+        <Button type="submit" variant="secondary">Add</Button>
+      </form>
+      {items.length === 0 && <p className="mt-3 text-sm text-slate-500">Add everything on your mind, then sort each one.</p>}
+      <ul className="mt-4 space-y-3">
+        {items.map((it) => (
+          <li key={it.id} className="rounded-xl border border-slate-200 p-3">
+            <div className="flex items-start justify-between gap-2">
+              <p className="text-sm font-medium text-slate-900">{it.text}</p>
+              <button type="button" aria-label={`Remove ${it.text}`} onClick={() => setItems((xs) => xs.filter((x) => x.id !== it.id))} className={`rounded p-1 text-slate-400 hover:text-rose-600 ${FOCUS}`}>
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+            <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={`Sort: ${it.text}`}>
+              {BUCKETS.map((b) => (
+                <button key={b.id} type="button" aria-pressed={it.bucket === b.id} onClick={() => sort(it.id, b.id)}
+                  className={`rounded-lg border px-3 py-1.5 text-xs font-semibold ${it.bucket === b.id ? b.cls : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'} ${FOCUS}`}>
+                  {b.label}
+                </button>
+              ))}
+            </div>
+          </li>
+        ))}
+      </ul>
       {items.length > 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          {BUCKETS.map(b => (
-            <div key={b.id} className={`p-3 rounded-xl border ${b.color} min-h-[80px]`}>
-              <p className={`text-xs font-bold mb-2 px-2 py-0.5 rounded-full w-fit ${b.badge}`}>{b.label}</p>
-              {sorted[b.id].length === 0
-                ? <p className="text-xs text-slate-400 italic">None yet</p>
-                : sorted[b.id].map(x => (
-                    <div key={x.id} className="flex items-center gap-1.5 mb-1">
-                      <span className="text-xs text-slate-700 flex-1">{x.text}</span>
-                      <button onClick={() => assignBucket(x.id, null)} className="text-slate-300 hover:text-rose-400">
-                        <X className="w-3 h-3" />
-                      </button>
-                    </div>
-                  ))
-              }
+        <div className="mt-5 grid gap-3 sm:grid-cols-3">
+          {BUCKETS.map((b) => (
+            <div key={b.id} className={`rounded-xl border p-3 ${b.cls}`}>
+              <p className="text-xs font-bold uppercase tracking-widest">{b.label} ({inBucket(b.id).length})</p>
+              <ul className="mt-1 list-disc pl-4 text-sm">{inBucket(b.id).map((i) => <li key={i.id}>{i.text}</li>)}</ul>
             </div>
           ))}
         </div>
       )}
-
-      {/* priority action + need */}
-      {unsorted.length === 0 && items.length > 0 && (
-        <div className="space-y-3">
-          <div>
-            <label className="text-sm font-bold text-slate-800 block mb-1">
-              One prioritized action (from the "I control" bucket)
-            </label>
-            <input
-              value={action}
-              onChange={e => { setAction(e.target.value); setSaved(false); }}
-              placeholder="e.g., 'Draft the clarification email by Friday'"
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 focus:outline-none"
-            />
-          </div>
-          <div>
-            <label className="text-sm font-bold text-slate-800 block mb-1">
-              What I need (from the "need help" bucket)
-            </label>
-            <input
-              value={need}
-              onChange={e => { setNeed(e.target.value); setSaved(false); }}
-              placeholder="e.g., 'A decision from the steering group by Thursday'"
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 focus:outline-none"
-            />
-          </div>
+      {allSorted && (
+        <div className="mt-5 space-y-4">
+          <SectionLabel>Now choose</SectionLabel>
+          <Field id="fis-action" label="One action from “I control”" hint={inBucket('CONTROL').length ? undefined : 'Nothing in your control bucket yet. What is the smallest thing you could do?'}>
+            <input id="fis-action" className={inputCls} value={action} onChange={(e) => { setAction(e.target.value); setSaved(false); }} />
+          </Field>
+          <Field id="fis-need" label="One need from “I need help with this”">
+            <input id="fis-need" className={inputCls} value={need} onChange={(e) => { setNeed(e.target.value); setSaved(false); }} />
+          </Field>
         </div>
       )}
-
-      <button
-        onClick={handleSave}
-        disabled={!canSave || saved}
-        className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 text-white font-semibold text-sm hover:bg-indigo-700 disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none"
-      >
-        <Plus className="w-4 h-4" /> {saved ? 'Saved to Plan' : 'Save to Plan'}
-      </button>
-    </div>
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <Button disabled={!canSave} onClick={() => {
+          const steps = [`Action I control: ${action.trim()}`];
+          if (need.trim()) steps.push(`Help I need: ${need.trim()}`);
+          BUCKETS.forEach((b) => { const xs = inBucket(b.id); if (xs.length) steps.push(`${b.label}: ${xs.map((x) => x.text).join('; ')}`); });
+          dispatch({ type: 'SAVE_PLAN_ITEM', item: { key: 'tool:focus-influence', source: 'Tool · Focus & Influence', title: action.trim(), why: 'Put energy where it moves something.', steps } });
+          setSaved(true);
+        }}>Save to Plan</Button>
+        {!canSave && <span className="text-xs text-slate-500">Sort every item and name one action to save.</span>}
+        <SavedNote show={saved} />
+      </div>
+    </Card>
   );
 }

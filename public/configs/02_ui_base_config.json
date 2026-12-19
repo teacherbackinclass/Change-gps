@@ -1,140 +1,39 @@
 {
-  "ui_config_version": "1.0",
-  "file_id": "CHANGE_GPS_UI_BASE_V1",
-  "app_id": "CHANGE_GPS",
-  "global_layout": {
-    "top_bar": {
-      "always_visible": true,
-      "role_toggle": {
-        "enabled": true,
-        "label": "View as",
-        "options": [
-          {
-            "value": "INDIVIDUAL",
-            "label": "Individual"
-          },
-          {
-            "value": "PEOPLE_LEADER",
-            "label": "People Leader"
-          }
-        ],
-        "behavior": {
-          "mirror_same_topic_page": true,
-          "rerender_on_toggle": [
-            "role_specific_framing",
-            "role_specific_actions",
-            "role_bridge_message"
-          ]
-        }
-      }
-    },
-    "navigation": {
-      "style": "left_nav",
-      "items": [
-        {
-          "id": "NAV_DIAGNOSE",
-          "label": "Diagnose",
-          "route": "/diagnose",
-          "icon": "map-pin"
-        },
-        {
-          "id": "NAV_CHANGE_MAP",
-          "label": "Change Map",
-          "route": "/map",
-          "icon": "map"
-        },
-        {
-          "id": "NAV_NEXT_BEST_MOVE",
-          "label": "Next Best Move",
-          "route": "/do-next",
-          "icon": "arrow-right"
-        },
-        {
-          "id": "NAV_TOOLS_SCRIPTS",
-          "label": "Tools & Scripts",
-          "route": "/tools",
-          "icon": "tool"
-        },
-        {
-          "id": "NAV_REGULATE",
-          "label": "Regulate",
-          "route": "/regulate",
-          "icon": "wave"
-        },
-        {
-          "id": "NAV_SIMULATOR",
-          "label": "Simulator",
-          "route": "/simulator",
-          "icon": "repeat"
-        },
-        {
-          "id": "NAV_MODE_A_COACH",
-          "label": "Mode A Coach",
-          "route": "/coach",
-          "icon": "sparkle"
-        },
-        {
-          "id": "NAV_PLAN_BUILDER",
-          "label": "Plan Builder",
-          "route": "/plan",
-          "icon": "clipboard"
-        }
-      ]
-    }
+  "app_name": "Change GPS",
+  "navigation": {
+    "items": [
+      { "id": "diagnose", "label": "Diagnose", "path": "/diagnose", "icon": "map-pin" },
+      { "id": "map", "label": "Change Map", "path": "/map", "icon": "map" },
+      { "id": "do-next", "label": "Next Best Move", "path": "/do-next", "icon": "arrow-right" },
+      { "id": "tools", "label": "Tools & Scripts", "path": "/tools", "icon": "tool" },
+      { "id": "regulate", "label": "Regulate", "path": "/regulate", "icon": "wave" },
+      { "id": "simulator", "label": "Simulator", "path": "/simulator", "icon": "repeat" },
+      { "id": "coach", "label": "Mode A Coach", "path": "/coach", "icon": "sparkle" },
+      { "id": "plan", "label": "Plan Builder", "path": "/plan", "icon": "clipboard" }
+    ]
   },
-  "visual_system": {
-    "surfaces_only_for_text": true,
-    "tokens": {
-      "surfaces": {
-        "primary": "#FFFFFF",
-        "secondary": "#F7F8FB"
-      },
-      "text": {
-        "primary": "#101828",
-        "secondary": "#475467",
-        "tertiary": "#667085"
-      }
-    },
-    "ambient_background": {
-      "enabled": true,
-      "modes": [
-        "Default",
-        "Focus",
-        "Reflection"
-      ],
-      "non_negotiables": {
-        "never_place_readable_text_directly_on_gradient": true,
-        "motion_optional_user_controllable": true,
-        "respect_os_reduce_motion": true,
-        "do_not_convey_meaning_with_background_only": true,
-        "keyboard_focus_must_be_visible": true
-      }
+  "role_toggle": {
+    "default": "PEOPLE_LEADER",
+    "options": [
+      { "value": "INDIVIDUAL", "label": "Individual" },
+      { "value": "PEOPLE_LEADER", "label": "People Leader" }
+    ]
+  },
+  "ambient_background": {
+    "hysteresis_ms": 300,
+    "modes": {
+      "FOCUS": { "routes": ["/diagnose", "/do-next", "/map", "/plan"], "gradient": "from-indigo-50 via-slate-50 to-sky-50" },
+      "REFLECTION": { "routes": ["/regulate"], "gradient": "from-teal-50 via-slate-50 to-violet-50" },
+      "DEFAULT": { "routes": [], "gradient": "from-slate-50 via-white to-slate-100" }
     }
   },
   "accessibility": {
-    "baseline": "WCAG_2_2_AA",
-    "controls": {
-      "reduce_motion_toggle": {
-        "enabled": true,
-        "label": "Reduce motion",
-        "default": "system"
-      },
-      "high_contrast_mode": {
-        "enabled": true,
-        "label": "High contrast",
-        "default": false
-      },
-      "text_size": {
-        "enabled": true,
-        "label": "Text size",
-        "options": [
-          "S",
-          "M",
-          "L",
-          "XL"
-        ],
-        "default": "M"
-      }
-    }
+    "target": "WCAG 2.2 AA",
+    "controls": { "reduce_motion_toggle": true, "focus_ring": "focus-visible:ring-2 focus-visible:ring-indigo-500" }
+  },
+  "visual_tokens": {
+    "card": "rounded-2xl border border-slate-200 bg-white shadow-sm",
+    "primary_button": "bg-indigo-600 text-white",
+    "section_label": "text-xs font-bold uppercase tracking-widest text-slate-400"
   }
 }

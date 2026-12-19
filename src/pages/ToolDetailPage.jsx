@@ -1,148 +1,93 @@
-import React, { useEffect, useMemo, useRef } from 'react';
-import { useParams } from 'react-router-dom';
-import { useConfig } from '../config/ConfigContext';
-import { useAppState } from '../components/AppState';
+import { Link, useParams } from 'react-router-dom';
+import { FileText } from 'lucide-react';
+import { useConfig } from '../ConfigContext.jsx';
+import { useAppState } from '../AppState.jsx';
+import { ROLE_LABELS } from '../lib/labels.js';
+import { Badge, BridgeBanner, Card, FOCUS, PageHeader, SectionLabel } from '../components/ui.jsx';
+import CopyButton from '../components/CopyButton.jsx';
+import TenMinuteScriptBuilder from './tools/TenMinuteScriptBuilder.jsx';
+import StakeholderMap from './tools/StakeholderMap.jsx';
+import FocusInfluenceSort from './tools/FocusInfluenceSort.jsx';
+import NextStepBuilder from './tools/NextStepBuilder.jsx';
+import ReactionProfile from './tools/ReactionProfile.jsx';
 
-import TenMinuteScriptBuilder from './tools/TenMinuteScriptBuilder';
-import StakeholderMap         from './tools/StakeholderMap';
-import FocusInfluenceSort     from './tools/FocusInfluenceSort';
-import NextStepBuilder        from './tools/NextStepBuilder';
-import ReactionProfile        from './tools/ReactionProfile';
-
-const TOOL_COMPONENTS = {
-  TenMinuteScriptBuilder,
-  StakeholderMap,
-  FocusInfluenceSort,
-  NextStepBuilder,
-  ReactionProfile,
-};
-
-const TEMPLATE_FALLBACKS = {
-  INDIVIDUAL:    'Even great leaders aren\'t mind readers. Be specific about what you need.',
-  PEOPLE_LEADER: 'Reduce uncertainty: what changes, what stays, where to ask, what to do next.',
-};
+const TOOL_COMPONENTS = { TenMinuteScriptBuilder, StakeholderMap, FocusInfluenceSort, NextStepBuilder, ReactionProfile };
 
 export default function ToolDetailPage() {
-  const { toolSlug }    = useParams();
-  const { config }      = useConfig();
-  const { state }       = useAppState();
-  const role            = state.role;
-
-  const topics = config.content?.toolsTopics?.topics || [];
-  const topic  = useMemo(() => topics.find(t => t.slug === toolSlug), [topics, toolSlug]);
-
-  const topRef = useRef(null);
-  useEffect(() => {
-    if (topRef.current) topRef.current.focus();
-  }, [role]);
+  const { toolSlug } = useParams();
+  const { tools_topics, ui_tools } = useConfig();
+  const { state } = useAppState();
+  const topic = tools_topics.topics.find((t) => t.slug === toolSlug);
 
   if (!topic) {
     return (
-      <div className="max-w-3xl mx-auto mt-6 bg-white p-6 rounded-2xl border border-slate-200">
-        <h1 className="text-xl font-bold">Tool not found</h1>
-        <p className="text-slate-600 mt-2">Try another tool from Tools &amp; Scripts.</p>
-      </div>
+      <Card className="max-w-xl">
+        <p className="font-semibold text-slate-900">Tool not found.</p>
+        <Link to="/tools" className={`mt-2 inline-block text-sm font-semibold text-indigo-700 underline ${FOCUS}`}>← Back to Tools</Link>
+      </Card>
     );
   }
 
-  const bridge   = topic.bridge_messages?.[role]        || TEMPLATE_FALLBACKS[role];
-  const framing  = topic.role_specific_framing?.[role]  || 'Use what fits. Skip what doesn\'t.';
-  const actions  = topic.role_specific_actions?.[role]  || [];
-  const scripts  = topic.scripts?.[role]                || [];
-
-  const InteractiveComponent = topic.tool_component ? TOOL_COMPONENTS[topic.tool_component] : null;
+  const role = state.role;
+  const Tool = topic.tool_component ? TOOL_COMPONENTS[topic.tool_component] : null;
+  const actions = topic.role_specific_actions?.[role] ?? [];
+  const scripts = topic.scripts?.[role] ?? [];
+  const fmt = ui_tools?.format_labels ?? {};
 
   return (
-    <div className="max-w-4xl mx-auto mt-6 space-y-4 animate-in">
-      {/* sr focus anchor + live announce */}
-      <div ref={topRef} tabIndex={-1} className="outline-none" aria-live="polite" />
-      <div className="sr-only" aria-live="polite">
-        Showing {role === 'PEOPLE_LEADER' ? 'People Leader' : 'Individual'} view for the same page.
-      </div>
-
-      {/* bridge banner */}
-      <div className="rounded-full px-4 py-2 bg-indigo-50 border border-indigo-100 text-indigo-900 text-sm">
-        <strong>Bridge:</strong> {bridge}
-      </div>
-
-      {/* header */}
-      <div className="bg-white p-6 rounded-2xl border border-slate-200">
-        <div className="flex items-start justify-between gap-3 flex-wrap">
-          <div>
-            <h1 className="text-2xl font-bold text-slate-900">{topic.title}</h1>
-            <p className="text-slate-500 text-sm mt-0.5">{topic.subtitle}</p>
-          </div>
-          <div className="flex gap-2 text-xs text-slate-500 flex-wrap">
-            {topic.estimated_time && (
-              <span className="px-2 py-1 rounded-full bg-slate-100 font-medium">{topic.estimated_time}</span>
-            )}
-            {topic.format && (
-              <span className="px-2 py-1 rounded-full bg-slate-100 font-medium">{topic.format}</span>
-            )}
-          </div>
+    <div className="max-w-3xl">
+      <Link to="/tools" className={`mb-3 inline-block text-sm font-semibold text-indigo-700 ${FOCUS}`}>← Tools & Scripts</Link>
+      <BridgeBanner message={topic.bridge_messages?.[role]} />
+      <PageHeader title={topic.title} subtitle={topic.subtitle}>
+        <div className="flex gap-2">
+          <Badge>{topic.estimated_time}</Badge>
+          <Badge className={topic.format === 'INTERACTIVE' ? 'bg-indigo-100 text-indigo-800' : 'bg-slate-100 text-slate-700'}>{fmt[topic.format] ?? topic.format}</Badge>
         </div>
-        <p className="text-xs text-slate-400 mt-3">Toggle role at the top to see this tool from the other perspective.</p>
-      </div>
+      </PageHeader>
 
-      {/* framing */}
-      <div className="bg-white p-6 rounded-2xl border border-slate-200">
-        <h2 className="text-sm font-bold uppercase tracking-widest text-slate-400 mb-2">Framing</h2>
-        <p className="text-slate-800 text-sm leading-relaxed">{framing}</p>
-      </div>
+      {topic.role_specific_framing?.[role] && (
+        <Card className="mb-5" aria-live="polite">
+          <SectionLabel>For you as {ROLE_LABELS[role]}</SectionLabel>
+          <p className="mt-1 text-sm text-slate-700">{topic.role_specific_framing[role]}</p>
+        </Card>
+      )}
 
-      {/* interactive tool — takes priority over static content */}
-      {InteractiveComponent ? (
-        <div className="bg-white p-6 rounded-2xl border border-slate-200">
-          <h2 className="text-sm font-bold uppercase tracking-widest text-slate-400 mb-4">Interactive tool</h2>
-          <InteractiveComponent topic={topic} role={role} />
-        </div>
+      {Tool ? (
+        <Tool topic={topic} />
       ) : (
         <>
-          {/* do this */}
           {actions.length > 0 && (
-            <div className="bg-white p-6 rounded-2xl border border-slate-200">
-              <h2 className="text-sm font-bold uppercase tracking-widest text-slate-400 mb-3">Do this</h2>
-              <ul className="space-y-2">
-                {actions.map((a, i) => (
-                  <li key={i} className="flex gap-2 text-sm text-slate-800">
-                    <span className="text-indigo-400 font-bold shrink-0">{i + 1}.</span>
-                    {a}
+            <Card className="mb-5">
+              <SectionLabel>Do this</SectionLabel>
+              <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-slate-700">{actions.map((a) => <li key={a}>{a}</li>)}</ol>
+            </Card>
+          )}
+          {scripts.length > 0 && (
+            <Card className="mb-5">
+              <SectionLabel>What to say</SectionLabel>
+              <ul className="mt-3 space-y-3">
+                {scripts.map((s) => (
+                  <li key={s} className="flex items-start justify-between gap-3 rounded-xl bg-slate-50 p-3">
+                    <p className="text-sm italic text-slate-800">“{s}”</p>
+                    <CopyButton text={s} label={ui_tools?.page?.copy_button_label} copiedLabel={ui_tools?.page?.copied_label} />
                   </li>
                 ))}
               </ul>
-            </div>
-          )}
-
-          {/* what to say */}
-          {scripts.length > 0 && (
-            <div className="bg-white p-6 rounded-2xl border border-slate-200">
-              <h2 className="text-sm font-bold uppercase tracking-widest text-slate-400 mb-3">What to say</h2>
-              <p className="text-xs text-slate-400 mb-3">Copy-paste language. Make it your own.</p>
-              <div className="space-y-3">
-                {scripts.map((s, i) => (
-                  <div key={i} className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-                    <div className="text-sm font-semibold text-slate-800 mb-1">{s.label}</div>
-                    <p className="text-slate-700 text-sm leading-relaxed whitespace-pre-wrap">{s.text}</p>
-                    <button
-                      className="mt-2 text-sm font-semibold text-indigo-700 hover:text-indigo-900 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none rounded"
-                      onClick={() => navigator.clipboard.writeText(s.text).catch(() => {})}
-                    >
-                      Copy
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
+            </Card>
           )}
         </>
       )}
 
-      {/* assets */}
-      {(topic.assets || []).length > 0 && (
-        <div className="bg-white p-6 rounded-2xl border border-slate-200">
-          <h2 className="text-sm font-bold uppercase tracking-widest text-slate-400 mb-3">Templates &amp; assets</h2>
-          <p className="text-slate-500 text-sm">Asset rendering not yet implemented.</p>
-        </div>
+      {topic.assets?.length > 0 && (
+        <Card className="mt-5">
+          <SectionLabel>Templates & assets</SectionLabel>
+          <ul className="mt-2 space-y-2 text-sm text-slate-700">
+            {topic.assets.map((a) => (
+              <li key={a.title} className="flex items-center gap-2"><FileText className="h-4 w-4 text-slate-400" aria-hidden="true" />{a.title}<Badge>{a.type}</Badge></li>
+            ))}
+          </ul>
+          <p className="mt-2 text-xs text-slate-500">Use Plan Builder → Export PDF to print what you save here.</p>
+        </Card>
       )}
     </div>
   );

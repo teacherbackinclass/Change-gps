@@ -1,178 +1,86 @@
-import React, { useState } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
-import { useAppState } from '../../components/AppState';
+import { useState } from 'react';
+import { Plus, X } from 'lucide-react';
+import { useAppState } from '../../AppState.jsx';
+import { Button, Card, FOCUS, SavedNote } from '../../components/ui.jsx';
+import { inputCls } from './fields.jsx';
 
-const INFLUENCE_OPTS = ['HIGH', 'MED', 'LOW'];
-const IMPACT_OPTS    = ['HIGH', 'MED', 'LOW'];
-const SUPPORT_OPTS   = [
-  { value: 'CHAMPION',  label: 'Champion',  color: 'bg-teal-100 text-teal-800 border-teal-200' },
-  { value: 'NEUTRAL',   label: 'Neutral',   color: 'bg-slate-100 text-slate-700 border-slate-200' },
-  { value: 'RESISTANT', label: 'Resistant', color: 'bg-rose-100 text-rose-800 border-rose-200' },
-];
-
-const CADENCE_MAP = {
-  HIGH_CHAMPION:  'Weekly 1:1 or direct update. Leverage as a visible champion.',
-  HIGH_NEUTRAL:   'Bi-weekly update. Invest in their "why" — they can become a champion.',
-  HIGH_RESISTANT: 'Weekly 1:1. Listen first. Address their specific concern. Don\'t skip.',
-  MED_CHAMPION:   'Monthly check-in. Keep them informed and energized.',
-  MED_NEUTRAL:    'Monthly group update. No special effort needed yet.',
-  MED_RESISTANT:  'Bi-weekly touch. Find their specific concern and address it directly.',
-  LOW_CHAMPION:   'Quarterly. Thank them occasionally — they\'re self-sustaining.',
-  LOW_NEUTRAL:    'Quarterly group communication.',
-  LOW_RESISTANT:  'Monthly. Monitor for contagion — low-influence resistance can still spread.',
+export const CADENCE_MAP = {
+  'HIGH|CHAMPION': 'Weekly: partner closely and give them a visible role.',
+  'HIGH|NEUTRAL': 'Weekly: one-to-one to understand what would win them over.',
+  'HIGH|RESISTANT': 'Twice weekly: listen first, address concerns directly, involve them.',
+  'MED|CHAMPION': 'Fortnightly: keep informed and ask them to share wins.',
+  'MED|NEUTRAL': 'Fortnightly: regular updates and an open door for questions.',
+  'MED|RESISTANT': 'Weekly: check in on concerns and look for a quick win.',
+  'LOW|CHAMPION': 'Monthly: thank them and keep them in the loop.',
+  'LOW|NEUTRAL': 'Monthly: general updates are enough.',
+  'LOW|RESISTANT': 'Fortnightly: light-touch check-ins so concerns do not spread.',
 };
 
-function getCadence(influence, support) {
-  const key = `${influence}_${support}`;
-  return CADENCE_MAP[key] || 'Check in as needed.';
+const LEVELS = ['HIGH', 'MED', 'LOW'];
+const SUPPORT = ['CHAMPION', 'NEUTRAL', 'RESISTANT'];
+let nextId = 1;
+const blank = () => ({ id: nextId++, name: '', access: '', influence: 'MED', impact: 'MED', support: 'NEUTRAL' });
+
+function Select({ id, label, value, options, onChange }) {
+  return (
+    <div>
+      <label htmlFor={id} className="block text-xs font-semibold text-slate-600">{label}</label>
+      <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className={`${inputCls} mt-0.5`}>
+        {options.map((o) => <option key={o} value={o}>{o.charAt(0) + o.slice(1).toLowerCase()}</option>)}
+      </select>
+    </div>
+  );
 }
 
-function newRow() {
-  return { id: Date.now(), name: '', influence: 'MED', impact: 'MED', support: 'NEUTRAL', access: '' };
-}
-
-export default function StakeholderMap({ topic, role }) {
-  const { dispatch }       = useAppState();
-  const [rows, setRows]    = useState([newRow()]);
-  const [saved, setSaved]  = useState(false);
-
-  const addRow    = () => { setRows(r => [...r, newRow()]); setSaved(false); };
-  const removeRow = (id) => setRows(r => r.filter(x => x.id !== id));
-  const updateRow = (id, field, val) => {
-    setRows(r => r.map(x => x.id === id ? { ...x, [field]: val } : x));
-    setSaved(false);
-  };
-
-  const handleSave = () => {
-    const stakeholders = rows
-      .filter(r => r.name.trim() || r.access.trim())
-      .map(r => ({ ...r, cadenceSuggestion: getCadence(r.influence, r.support) }));
-
-    dispatch({
-      type: 'SAVE_PLAN_ITEM',
-      payload: {
-        key:   `STAKEHOLDER_MAP_${Date.now()}`,
-        value: {
-          id:        `STAKEHOLDER_MAP_${Date.now()}`,
-          title:     'Stakeholder map',
-          why:       `${stakeholders.length} stakeholder(s) mapped.`,
-          steps:     stakeholders.map(s =>
-            `${s.name || '(unnamed)'} — Influence: ${s.influence}, Support: ${s.support}. ${s.cadenceSuggestion}`
-          ),
-          source:    'TOOL_INTERACTIVE',
-          toolId:    'TOOL_STAKEHOLDER_MAP',
-          outputs:   { STAKEHOLDER_MAP: { stakeholders } },
-          createdAt: new Date().toISOString(),
-        },
-      },
-    });
-    setSaved(true);
-  };
+export default function StakeholderMap() {
+  const { dispatch } = useAppState();
+  const [rows, setRows] = useState(() => [blank()]);
+  const [saved, setSaved] = useState(false);
+  const update = (id, patch) => { setRows((rs) => rs.map((r) => (r.id === id ? { ...r, ...patch } : r))); setSaved(false); };
+  const named = rows.filter((r) => r.name.trim());
 
   return (
-    <div className="space-y-4">
-      <div className="p-4 rounded-xl bg-indigo-50 border border-indigo-100 text-sm text-indigo-900">
-        {role === 'PEOPLE_LEADER'
-          ? 'Map who matters for this change. High influence + resistant = your most important conversation.'
-          : 'Name the people who can unblock or support you. No PII required — use roles or initials if preferred.'}
-      </div>
-
-      <div className="space-y-3">
-        {rows.map((row, idx) => (
-          <div key={row.id} className="p-4 rounded-xl border border-slate-200 bg-white space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">
-                Stakeholder {idx + 1}
-              </span>
+    <Card>
+      <ul className="space-y-4">
+        {rows.map((r, i) => (
+          <li key={r.id} className="rounded-xl border border-slate-200 p-4">
+            <div className="flex items-start justify-between gap-2">
+              <p className="text-xs font-bold uppercase tracking-widest text-slate-400">Stakeholder {i + 1}</p>
               {rows.length > 1 && (
-                <button
-                  onClick={() => removeRow(row.id)}
-                  aria-label="Remove row"
-                  className="text-slate-300 hover:text-rose-500 focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:outline-none rounded"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
+                <button type="button" aria-label={`Remove stakeholder ${i + 1}`} onClick={() => setRows((rs) => rs.filter((x) => x.id !== r.id))}
+                  className={`rounded p-1 text-slate-400 hover:text-rose-600 ${FOCUS}`}><X className="h-4 w-4" aria-hidden="true" /></button>
               )}
             </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="mt-2 grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="text-xs font-semibold text-slate-600 block mb-1">Name / Role (optional)</label>
-                <input
-                  value={row.name}
-                  onChange={e => updateRow(row.id, 'name', e.target.value)}
-                  placeholder="e.g., Finance Director or 'Finance lead'"
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 focus:outline-none"
-                />
+                <label htmlFor={`sm-name-${r.id}`} className="block text-xs font-semibold text-slate-600">Name / role</label>
+                <input id={`sm-name-${r.id}`} className={`${inputCls} mt-0.5`} value={r.name} onChange={(e) => update(r.id, { name: e.target.value })} />
               </div>
               <div>
-                <label className="text-xs font-semibold text-slate-600 block mb-1">Access / How to reach</label>
-                <input
-                  value={row.access}
-                  onChange={e => updateRow(row.id, 'access', e.target.value)}
-                  placeholder="e.g., weekly all-hands, direct message"
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 focus:outline-none"
-                />
+                <label htmlFor={`sm-access-${r.id}`} className="block text-xs font-semibold text-slate-600">Access (how you reach them)</label>
+                <input id={`sm-access-${r.id}`} className={`${inputCls} mt-0.5`} value={r.access} onChange={(e) => update(r.id, { access: e.target.value })} />
               </div>
             </div>
-
-            <div className="grid grid-cols-3 gap-3">
-              <div>
-                <label className="text-xs font-semibold text-slate-600 block mb-1">Influence</label>
-                <select
-                  value={row.influence}
-                  onChange={e => updateRow(row.id, 'influence', e.target.value)}
-                  className="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-400 focus:outline-none"
-                >
-                  {INFLUENCE_OPTS.map(o => <option key={o} value={o}>{o}</option>)}
-                </select>
-              </div>
-              <div>
-                <label className="text-xs font-semibold text-slate-600 block mb-1">Impact on you</label>
-                <select
-                  value={row.impact}
-                  onChange={e => updateRow(row.id, 'impact', e.target.value)}
-                  className="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-400 focus:outline-none"
-                >
-                  {IMPACT_OPTS.map(o => <option key={o} value={o}>{o}</option>)}
-                </select>
-              </div>
-              <div>
-                <label className="text-xs font-semibold text-slate-600 block mb-1">Support level</label>
-                <select
-                  value={row.support}
-                  onChange={e => updateRow(row.id, 'support', e.target.value)}
-                  className="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-400 focus:outline-none"
-                >
-                  {SUPPORT_OPTS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-                </select>
-              </div>
+            <div className="mt-3 grid gap-3 sm:grid-cols-3">
+              <Select id={`sm-inf-${r.id}`} label="Influence" value={r.influence} options={LEVELS} onChange={(v) => update(r.id, { influence: v })} />
+              <Select id={`sm-imp-${r.id}`} label="Impact on them" value={r.impact} options={LEVELS} onChange={(v) => update(r.id, { impact: v })} />
+              <Select id={`sm-sup-${r.id}`} label="Support" value={r.support} options={SUPPORT} onChange={(v) => update(r.id, { support: v })} />
             </div>
-
-            {/* cadence suggestion */}
-            <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-100 text-xs text-slate-600">
-              <span className="font-semibold text-slate-700">Suggested cadence: </span>
-              {getCadence(row.influence, row.support)}
-            </div>
-          </div>
+            <p className="mt-3 rounded-lg bg-indigo-50 px-3 py-2 text-sm text-indigo-900" aria-live="polite">
+              <span className="font-semibold">Suggested cadence: </span>{CADENCE_MAP[`${r.influence}|${r.support}`]}
+            </p>
+          </li>
         ))}
+      </ul>
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <Button variant="secondary" onClick={() => setRows((rs) => [...rs, blank()])}><Plus className="h-4 w-4" aria-hidden="true" />Add stakeholder</Button>
+        <Button disabled={!named.length} onClick={() => {
+          dispatch({ type: 'SAVE_PLAN_ITEM', item: { key: 'tool:stakeholder-map', source: 'Tool · Stakeholder Map', title: `Stakeholder map (${named.length})`, why: 'Engage people according to their influence and support.',
+            steps: named.map((r) => `${r.name.trim()} (influence ${r.influence}, impact ${r.impact}, ${r.support.toLowerCase()}${r.access.trim() ? `, via ${r.access.trim()}` : ''}): ${CADENCE_MAP[`${r.influence}|${r.support}`]}`) } });
+          setSaved(true);
+        }}>Save to Plan</Button>
+        <SavedNote show={saved} />
       </div>
-
-      <div className="flex gap-3 flex-wrap">
-        <button
-          onClick={addRow}
-          className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 text-slate-700 font-semibold text-sm hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none"
-        >
-          <Plus className="w-4 h-4" /> Add stakeholder
-        </button>
-        <button
-          onClick={handleSave}
-          disabled={saved}
-          className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 text-white font-semibold text-sm hover:bg-indigo-700 disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none"
-        >
-          <Plus className="w-4 h-4" /> {saved ? 'Saved to Plan' : 'Save to Plan'}
-        </button>
-      </div>
-    </div>
+    </Card>
   );
 }
