@@ -20,6 +20,9 @@ export function baseState() {
     planId: generatePlanId(),
     reduceMotion: prefersReducedMotion(),
     diagnoseHistory: [],
+    reflection: '',
+    shareId: generatePlanId(), // stable per person, so a leader's newer file replaces the older one
+    diagnoseDraft: null, // { index, responses, updated_at } for a Full Read in progress
   };
 }
 
@@ -54,8 +57,13 @@ export function reducer(state, action) {
         currentDiagnosis: entry,
         signals: { ...d.input_echo.signals },
         diagnoseHistory: [entry, ...state.diagnoseHistory].slice(0, 10),
+        diagnoseDraft: d._internal?.mode === 'FULL' ? null : state.diagnoseDraft,
       };
     }
+    case 'SET_DIAGNOSE_DRAFT':
+      return { ...state, diagnoseDraft: action.draft ? { ...action.draft, updated_at: new Date().toISOString() } : null };
+    case 'SET_REFLECTION':
+      return { ...state, reflection: String(action.text ?? '').slice(0, 2000) };
     case 'SAVE_PLAN_ITEM': {
       const item = { ...action.item, saved_at: action.item.saved_at ?? new Date().toISOString() };
       return { ...state, savedPlan: { ...state.savedPlan, [item.key]: item } };
@@ -73,6 +81,7 @@ export function reducer(state, action) {
       return {
         ...state,
         savedPlan,
+        ...(action.reflection && !state.reflection ? { reflection: action.reflection } : {}),
         ...(takeDiagnosis ? { currentDiagnosis: action.diagnosis, signals: { ...state.signals, ...action.diagnosis.input_echo.signals } } : {}),
       };
     }

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { BrowserRouter, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom';
-import { ArrowRight, Clipboard, Map, MapPin, Repeat2, Sparkles, Waves, Wrench, Circle } from 'lucide-react';
+import { ArrowRight, Clipboard, Map, MapPin, Repeat2, Sparkles, Waves, Wrench, Circle, Users } from 'lucide-react';
 import { useConfig } from './ConfigContext.jsx';
 import { useAppState } from './AppState.jsx';
 import { FOCUS } from './components/ui.jsx';
@@ -16,8 +16,9 @@ import SimulatorPage from './pages/SimulatorPage.jsx';
 import CoachPage from './pages/CoachPage.jsx';
 import CoachTopicPage from './pages/CoachTopicPage.jsx';
 import PlanPage from './pages/PlanPage.jsx';
+import TeamPage from './pages/TeamPage.jsx';
 
-const ICONS = { 'map-pin': MapPin, map: Map, 'arrow-right': ArrowRight, tool: Wrench, wave: Waves, repeat: Repeat2, sparkle: Sparkles, clipboard: Clipboard };
+const ICONS = { 'map-pin': MapPin, map: Map, 'arrow-right': ArrowRight, tool: Wrench, wave: Waves, repeat: Repeat2, sparkle: Sparkles, clipboard: Clipboard, users: Users };
 
 const FALLBACK_MODES = {
   FOCUS: { routes: ['/diagnose', '/do-next', '/map', '/plan'], gradient: 'from-indigo-50 via-slate-50 to-sky-50' },
@@ -151,7 +152,9 @@ function Layout() {
   const modes = base.ambient_background?.modes ?? FALLBACK_MODES;
   const mode = useAmbientMode(modes, base.ambient_background?.hysteresis_ms ?? 300);
   const gradient = modes[mode]?.gradient ?? FALLBACK_MODES.DEFAULT.gradient;
-  const items = base.navigation.items;
+  // An item may list the roles it is for (Team View is for leaders); its route
+  // stays reachable for everyone.
+  const items = base.navigation.items.filter((it) => !Array.isArray(it.roles) || it.roles.includes(state.role));
   const roleOptions = base.role_toggle?.options ?? [
     { value: 'INDIVIDUAL', label: 'Individual' },
     { value: 'PEOPLE_LEADER', label: 'People Leader' },
@@ -211,6 +214,7 @@ function Layout() {
             <Route path="/coach" element={<CoachPage />} />
             <Route path="/coach/:topicSlug" element={<CoachTopicPage />} />
             <Route path="/plan" element={<PlanPage />} />
+            <Route path="/team" element={<TeamPage />} />
             <Route path="*" element={<Navigate to="/diagnose" replace />} />
           </Routes>
         </main>

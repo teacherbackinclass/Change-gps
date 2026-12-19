@@ -16,6 +16,10 @@
   transition-duration: 0.01ms !important;
 }
 
+@media screen {
+  .print-only { display: none; }
+}
+
 @media print {
   @page { margin: 14mm; }
   html, body { background: #fff !important; }

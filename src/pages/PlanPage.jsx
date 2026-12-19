@@ -3,7 +3,9 @@ import { X } from 'lucide-react';
 import { useAppState } from '../AppState.jsx';
 import { getPlanTheme } from '../lib/planUtils.js';
 import { parsePlanImport } from '../lib/planItems.js';
+import { PERSONAS, READINESS, readinessBand } from '../data/personas.js';
 import { checkInDate, checkInIcs, checkInStatus, formatDate, planProgress } from '../lib/planProgress.js';
+import ShareSummary from '../components/ShareSummary.jsx';
 import SnapshotView, { hasRichView } from '../components/SnapshotView.jsx';
 import { BARRIER_LABELS, BRIDGES_LABELS, ZONE_LABELS, ROUTE_LABELS, ROLE_LABELS, label } from '../lib/labels.js';
 import { Button, Card, FOCUS, LinkButton, PageHeader, SectionLabel } from '../components/ui.jsx';
@@ -68,10 +70,10 @@ export default function PlanPage() {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
-    const { items: imported, diagnosis, skipped, error } = parsePlanImport(await file.text());
+    const { items: imported, diagnosis, reflection, skipped, error } = parsePlanImport(await file.text());
     if (error) { setImportNote(error); return; }
     setUndo(null);
-    dispatch({ type: 'IMPORT_PLAN', items: imported, diagnosis });
+    dispatch({ type: 'IMPORT_PLAN', items: imported, diagnosis, reflection });
     const parts = [`Imported ${imported.length} item${imported.length === 1 ? '' : 's'}.`];
     if (skipped) parts.push(`Skipped ${skipped} that could not be read.`);
     if (diagnosis && !d) parts.push('Diagnosis restored.');
@@ -96,7 +98,7 @@ export default function PlanPage() {
   };
 
   const exportJson = () => {
-    const payload = { format: 'change-gps-plan', format_version: 1, plan_id: state.planId, role: state.role, exported_at: new Date().toISOString(), diagnosis: d, items };
+    const payload = { format: 'change-gps-plan', format_version: 1, plan_id: state.planId, role: state.role, exported_at: new Date().toISOString(), diagnosis: d, items, reflection: state.reflection ?? '' };
     downloadFile(`change-gps-plan-${state.planId.slice(0, 8)}.json`, JSON.stringify(payload, null, 2), 'application/json');
   };
 
@@ -107,6 +109,8 @@ export default function PlanPage() {
     ['Bridges phase', label(BRIDGES_LABELS, d.coach.where_you_likely_are.bridges_phase)],
     ['Zone', label(ZONE_LABELS, d.coach.where_you_likely_are.zones_of_change)],
     ['Capacity signal', capacitySignal(d)],
+    ...(PERSONAS[d._internal.persona_label] ? [['Response style', PERSONAS[d._internal.persona_label].label]] : []),
+    ...(readinessBand(d._internal.pod_mean_0_4) ? [['Readiness to act', READINESS[readinessBand(d._internal.pod_mean_0_4)].label]] : []),
   ] : [];
 
   return (
@@ -183,9 +187,18 @@ export default function PlanPage() {
         </ul>
       )}
 
-      <p className={`mt-8 rounded-2xl border p-5 text-sm italic print-card ${theme.border} ${theme.bg} ${theme.text}`}>
-        What is one thing you will do differently this week because of what you've worked through here?
-      </p>
+      <section className={`mt-8 rounded-2xl border p-5 text-sm print-card ${theme.border} ${theme.bg}`}>
+        <p id="reflection-q" className={`italic ${theme.text}`}>
+          What is one thing you will do differently this week because of what you've worked through here?
+        </p>
+        <textarea id="reflection" aria-labelledby="reflection-q" rows={3} maxLength={2000} value={state.reflection ?? ''}
+          onChange={(e) => dispatch({ type: 'SET_REFLECTION', text: e.target.value })}
+          placeholder="Write your answer here. It's included when you export or print your plan."
+          className={`no-print mt-3 w-full rounded-lg border border-slate-300 bg-white p-3 text-sm text-slate-800 ${FOCUS}`} />
+        {state.reflection?.trim() && <p className="print-only mt-2 whitespace-pre-wrap text-slate-800" data-testid="reflection-print">{state.reflection}</p>}
+      </section>
+
+      <ShareSummary />
 
       <Card className="no-print mt-8">
         <SectionLabel>Save on this device</SectionLabel>

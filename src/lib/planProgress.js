@@ -9,7 +9,8 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 /** True when the tab holds work that a refresh or close would erase. */
 export function hasUnsavedWork(state) {
   if (state.hasProfile) return false;
-  return !!state.currentDiagnosis || Object.keys(state.savedPlan ?? {}).length > 0;
+  return !!state.currentDiagnosis || Object.keys(state.savedPlan ?? {}).length > 0
+    || !!state.reflection?.trim() || !!state.diagnoseDraft;
 }
 
 /** { done, total } across saved plan items. */
