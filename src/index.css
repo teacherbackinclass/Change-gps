@@ -17,9 +17,22 @@
 }
 
 @media print {
-  .no-print, header, nav, aside { display: none !important; }
+  @page { margin: 14mm; }
+  html, body { background: #fff !important; }
+  .no-print, header, nav, aside, [role="tablist"] { display: none !important; }
+  /* Interactive controls mean nothing on paper. */
+  button, input, select, textarea, label[for], details > summary, a[href^="#"] { display: none !important; }
   body, .print-reset { background: #fff !important; box-shadow: none !important; }
   main { margin: 0 !important; padding: 0 !important; }
+  main > div { max-width: none !important; }
+  [class*="bg-gradient"] { background: #fff !important; }
+  [class*="shadow"] { box-shadow: none !important; }
+  [class*="sticky"] { position: static !important; }
   a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.75em; color: #475569; }
-  .print-card { break-inside: avoid; border: 1px solid #cbd5e1 !important; }
+  /* Keep cards, rows and list items whole; keep headings with what follows. */
+  .print-card, li, tr, dl > div, figure, table { break-inside: avoid; page-break-inside: avoid; }
+  h1, h2, h3, h4 { break-after: avoid; page-break-after: avoid; }
+  p { orphans: 3; widows: 3; }
+  .print-card { border: 1px solid #cbd5e1 !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }

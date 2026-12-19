@@ -3,6 +3,7 @@ import { Plus, X } from 'lucide-react';
 import { useAppState } from '../../AppState.jsx';
 import { Button, Card, FOCUS, SavedNote } from '../../components/ui.jsx';
 import { inputCls } from './fields.jsx';
+import { snapshotFor, toolPlanItem } from '../../lib/planItems.js';
 
 export const CADENCE_MAP = {
   'HIGH|CHAMPION': 'Weekly: partner closely and give them a visible role.',
@@ -20,6 +21,11 @@ const LEVELS = ['HIGH', 'MED', 'LOW'];
 const SUPPORT = ['CHAMPION', 'NEUTRAL', 'RESISTANT'];
 let nextId = 1;
 const blank = () => ({ id: nextId++, name: '', access: '', influence: 'MED', impact: 'MED', support: 'NEUTRAL' });
+const pick = (v, allowed, dflt) => (allowed.includes(v) ? v : dflt);
+function rowsFromSnapshot(data) {
+  const rows = Array.isArray(data?.stakeholders) ? data.stakeholders : [];
+  return rows.map((r) => ({ id: nextId++, name: String(r.name ?? ''), access: String(r.access ?? ''), influence: pick(r.influence, LEVELS, 'MED'), impact: pick(r.impact, LEVELS, 'MED'), support: pick(r.support, SUPPORT, 'NEUTRAL') }));
+}
 
 function Select({ id, label, value, options, onChange }) {
   return (
@@ -32,9 +38,9 @@ function Select({ id, label, value, options, onChange }) {
   );
 }
 
-export default function StakeholderMap() {
-  const { dispatch } = useAppState();
-  const [rows, setRows] = useState(() => [blank()]);
+export default function StakeholderMap({ topic }) {
+  const { state, dispatch } = useAppState();
+  const [rows, setRows] = useState(() => { const r = rowsFromSnapshot(snapshotFor(state.savedPlan, topic)); return r.length ? r : [blank()]; });
   const [saved, setSaved] = useState(false);
   const update = (id, patch) => { setRows((rs) => rs.map((r) => (r.id === id ? { ...r, ...patch } : r))); setSaved(false); };
   const named = rows.filter((r) => r.name.trim());
@@ -75,8 +81,9 @@ export default function StakeholderMap() {
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <Button variant="secondary" onClick={() => setRows((rs) => [...rs, blank()])}><Plus className="h-4 w-4" aria-hidden="true" />Add stakeholder</Button>
         <Button disabled={!named.length} onClick={() => {
-          dispatch({ type: 'SAVE_PLAN_ITEM', item: { key: 'tool:stakeholder-map', source: 'Tool · Stakeholder Map', title: `Stakeholder map (${named.length})`, why: 'Engage people according to their influence and support.',
-            steps: named.map((r) => `${r.name.trim()} (influence ${r.influence}, impact ${r.impact}, ${r.support.toLowerCase()}${r.access.trim() ? `, via ${r.access.trim()}` : ''}): ${CADENCE_MAP[`${r.influence}|${r.support}`]}`) } });
+          dispatch({ type: 'SAVE_PLAN_ITEM', item: toolPlanItem(topic, { title: `Stakeholder map (${named.length})`, why: 'Engage people according to their influence and support.',
+            steps: named.map((r) => `${r.name.trim()} (influence ${r.influence}, impact ${r.impact}, ${r.support.toLowerCase()}${r.access.trim() ? `, via ${r.access.trim()}` : ''}): ${CADENCE_MAP[`${r.influence}|${r.support}`]}`),
+            data: { stakeholders: named.map((r) => ({ name: r.name.trim(), access: r.access.trim(), influence: r.influence, impact: r.impact, support: r.support, cadence: CADENCE_MAP[`${r.influence}|${r.support}`] })) } }) });
           setSaved(true);
         }}>Save to Plan</Button>
         <SavedNote show={saved} />

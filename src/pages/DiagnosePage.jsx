@@ -4,6 +4,7 @@ import { Clock, Gauge } from 'lucide-react';
 import { useConfig } from '../ConfigContext.jsx';
 import { useAppState } from '../AppState.jsx';
 import { scoreDiagnose, scoreQuick } from '../lib/diagnoseEngine.js';
+import { doNextFraming } from '../lib/doNextFraming.js';
 import { BARRIER_LABELS, BRIDGES_LABELS, ZONE_LABELS, label } from '../lib/labels.js';
 import { Button, Card, FOCUS, LinkButton, PageHeader, RouteHintBanner, SectionLabel } from '../components/ui.jsx';
 
@@ -165,6 +166,7 @@ function FullRead({ modules, threshold, onDone, onBack }) {
 
 export function ResultSummary({ diagnosis }) {
   const w = diagnosis.coach.where_you_likely_are;
+  const framing = doNextFraming(diagnosis);
   const lenses = [
     { title: 'Where the change is stuck', value: label(BARRIER_LABELS, w.adkar_barrier === 'UNKNOWN' ? 'UNKNOWN' : w.adkar_barrier), note: w.adkar_barrier === 'UNKNOWN' ? `Lowest area: ${label(BARRIER_LABELS, diagnosis.input_echo.signals.barrier_tag)}` : 'ADKAR barrier' },
     { title: 'Transition phase', value: label(BRIDGES_LABELS, w.bridges_phase), note: 'Bridges' },
@@ -184,6 +186,12 @@ export function ResultSummary({ diagnosis }) {
             </div>
           ))}
         </div>
+        {framing.kind.startsWith('LOAD_NOT_BARRIER') && (
+          <div className="mt-4 rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-700">
+            <p className="font-semibold text-slate-900">{framing.title}</p>
+            <p className="mt-1">{framing.body}</p>
+          </div>
+        )}
         <p className="mt-4 text-sm text-slate-700">{w.confidence_note}</p>
         <div className="mt-5 flex flex-wrap gap-2">
           <LinkButton to="/do-next" variant="primary">See my next best move</LinkButton>

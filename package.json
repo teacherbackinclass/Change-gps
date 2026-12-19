@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "check:config": "node scripts/check-config.mjs",
+    "prebuild": "npm run check:config",
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test src/lib/__tests__/*.test.js"

@@ -3,13 +3,14 @@ import { Link } from 'react-router-dom';
 import { useAppState } from '../AppState.jsx';
 import { MOVES, moveToPlanItem } from '../data/moves.js';
 import { BARRIER_LABELS, ROLE_LABELS, label } from '../lib/labels.js';
+import { doNextFraming } from '../lib/doNextFraming.js';
 import { Badge, Button, Card, FOCUS, LinkButton, PageHeader, RouteHintBanner, SavedNote, SectionLabel } from '../components/ui.jsx';
 
 export default function DoNextPage() {
   const { state, dispatch } = useAppState();
   const d = state.currentDiagnosis;
-  const barrier = d?.input_echo.signals.barrier_tag ?? state.signals.barrier_tag ?? 'AWARENESS';
-  const hint = d?._internal.final_route_hint ?? 'NORMAL';
+  const framing = doNextFraming(d, state.signals.barrier_tag);
+  const { barrierTag: barrier, hint } = framing;
   const move = MOVES[barrier] ?? MOVES.AWARENESS;
   const key = `move:${barrier}`;
   const saved = !!state.savedPlan[key];
@@ -29,17 +30,30 @@ export default function DoNextPage() {
         </div>
       )}
       <RouteHintBanner hint={hint} />
+      {framing.body && (
+        <div className="mb-5 rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-700" data-testid="do-next-framing">
+          {framing.title && <p className="font-bold text-slate-900">{framing.title}</p>}
+          <p className={framing.title ? 'mt-1' : ''}>{framing.body}</p>
+        </div>
+      )}
       <Card>
         <div className="flex flex-wrap items-center gap-2">
-          <Badge className="bg-indigo-100 text-indigo-800">Barrier: {label(BARRIER_LABELS, barrier)}</Badge>
+          <Badge className="bg-indigo-100 text-indigo-800">{framing.badgePrefix}: {label(BARRIER_LABELS, barrier)}</Badge>
           <Badge>{move.minutes} min</Badge>
+          {framing.moveIsOptional && <Badge className="bg-rose-100 text-rose-800">After you regulate</Badge>}
         </div>
         <h2 className="mt-3 text-xl font-bold text-slate-900">{move.title}</h2>
         <p className="mt-2 text-sm text-slate-700">{move.why}</p>
-        <SectionLabel className="mt-5">Steps</SectionLabel>
+        <SectionLabel className="mt-5">{framing.stepsToShow === 'FIRST' ? 'Your one step' : 'Steps'}</SectionLabel>
         <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-slate-700">
-          {move.steps.map((s) => <li key={s}>{s}</li>)}
+          {(framing.stepsToShow === 'FIRST' ? move.steps.slice(0, 1) : move.steps).map((s) => <li key={s}>{s}</li>)}
         </ol>
+        {framing.stepsToShow === 'FIRST' && move.steps.length > 1 && (
+          <details className="mt-2 text-sm text-slate-600">
+            <summary className={`cursor-pointer font-semibold ${FOCUS}`}>The rest of this move, for later</summary>
+            <ol start={2} className="mt-1 list-decimal space-y-1 pl-5">{move.steps.slice(1).map((s) => <li key={s}>{s}</li>)}</ol>
+          </details>
+        )}
         <div className="mt-5 rounded-xl bg-slate-50 p-4" aria-live="polite">
           <SectionLabel>For you as {ROLE_LABELS[state.role]}</SectionLabel>
           <p className="mt-1 text-sm text-slate-700">{move.role_framing[state.role]}</p>

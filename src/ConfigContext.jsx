@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { validateConfig } from './lib/configValidate.js';
 
 const ConfigContext = createContext(null);
 
@@ -6,17 +7,6 @@ async function fetchJson(path) {
   const res = await fetch(path);
   if (!res.ok) throw new Error(`Failed to load ${path} (${res.status})`);
   return res.json();
-}
-
-export function validateConfig(cfg) {
-  const errors = [];
-  if (!Array.isArray(cfg.diagnose_logic?.modules) || cfg.diagnose_logic.modules.length !== 7)
-    errors.push('diagnose_logic.modules must contain 7 modules');
-  if (!Array.isArray(cfg.ui_base?.navigation?.items)) errors.push('ui_base.navigation.items missing');
-  if (!cfg.ui_shared?.templates?.TPL_MIRRORED_ROLE_TOPIC_PAGE) errors.push('ui_shared.templates.TPL_MIRRORED_ROLE_TOPIC_PAGE missing');
-  if (!Array.isArray(cfg.tools_topics?.topics)) errors.push('tools_topics.topics missing');
-  if (!Array.isArray(cfg.coach_library?.items)) errors.push('coach_library.items missing');
-  return errors;
 }
 
 export function ConfigProvider({ children }) {

@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useReducer } from 'react';
 import { generatePlanId } from './lib/planUtils.js';
+import { migrateSavedPlan } from './lib/planItems.js';
 
 export const STORAGE_KEY = 'change_gps_profile_v2';
 const AppStateContext = createContext(null);
@@ -29,7 +30,7 @@ function loadInitial() {
     if (!raw) return base;
     const saved = JSON.parse(raw);
     if (!saved?.hasProfile) return base;
-    return { ...base, ...saved, hasProfile: true };
+    return { ...base, ...saved, savedPlan: migrateSavedPlan(saved.savedPlan), hasProfile: true };
   } catch {
     return base;
   }
@@ -63,6 +64,17 @@ export function reducer(state, action) {
       const next = { ...state.savedPlan };
       delete next[action.key];
       return { ...state, savedPlan: next };
+    }
+    case 'IMPORT_PLAN': {
+      const now = new Date().toISOString();
+      const savedPlan = { ...state.savedPlan };
+      for (const it of action.items) savedPlan[it.key] = { ...it, saved_at: it.saved_at ?? now };
+      const takeDiagnosis = action.diagnosis && !state.currentDiagnosis;
+      return {
+        ...state,
+        savedPlan,
+        ...(takeDiagnosis ? { currentDiagnosis: action.diagnosis, signals: { ...state.signals, ...action.diagnosis.input_echo.signals } } : {}),
+      };
     }
     case 'RESET_PLAN':
       return { ...state, savedPlan: {}, planId: generatePlanId() };

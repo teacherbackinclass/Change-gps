@@ -2,12 +2,14 @@ import { useState } from 'react';
 import { useAppState } from '../../AppState.jsx';
 import { Button, Card, SavedNote } from '../../components/ui.jsx';
 import { Field, inputCls } from './fields.jsx';
+import { snapshotFor, toolPlanItem } from '../../lib/planItems.js';
 
-export default function NextStepBuilder() {
-  const { dispatch } = useAppState();
-  const [action, setAction] = useState('');
-  const [date, setDate] = useState('');
-  const [signal, setSignal] = useState('');
+export default function NextStepBuilder({ topic }) {
+  const { state, dispatch } = useAppState();
+  const [snap] = useState(() => snapshotFor(state.savedPlan, topic));
+  const [action, setAction] = useState(() => String(snap?.action ?? ''));
+  const [date, setDate] = useState(() => (/^\d{4}-\d{2}-\d{2}$/.test(snap?.check_in_date ?? '') ? snap.check_in_date : ''));
+  const [signal, setSignal] = useState(() => String(snap?.success_signal ?? ''));
   const [saved, setSaved] = useState(false);
   const ready = action.trim() && date && signal.trim();
   const touch = (fn) => (e) => { fn(e.target.value); setSaved(false); };
@@ -27,7 +29,8 @@ export default function NextStepBuilder() {
       </div>
       <div className="mt-4 flex items-center gap-3">
         <Button disabled={!ready} onClick={() => {
-          dispatch({ type: 'SAVE_PLAN_ITEM', item: { key: 'tool:next-step', source: 'Tool · Next Step', title: action.trim(), why: `Success looks like: ${signal.trim()}`, steps: [`Do it: ${action.trim()}`, `Check in on ${date}`, `Look for: ${signal.trim()}`] } });
+          dispatch({ type: 'SAVE_PLAN_ITEM', item: toolPlanItem(topic, { title: action.trim(), why: `Success looks like: ${signal.trim()}`, steps: [`Do it: ${action.trim()}`, `Check in on ${date}`, `Look for: ${signal.trim()}`],
+            data: { action: action.trim(), check_in_date: date, success_signal: signal.trim() } }) });
           setSaved(true);
         }}>Save to Plan</Button>
         {!ready && <span className="text-xs text-slate-500">All three fields are needed to save.</span>}

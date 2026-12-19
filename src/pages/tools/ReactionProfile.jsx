@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAppState } from '../../AppState.jsx';
-import { PROFILES, scoreAnswers } from '../../lib/reactionProfile.js';
+import { PROFILES, REACTION_CODES, scoreAnswers } from '../../lib/reactionProfile.js';
+import { snapshotFor, toolPlanItem } from '../../lib/planItems.js';
 import { Button, Card, FOCUS, LinkButton, SavedNote, SectionLabel } from '../../components/ui.jsx';
 
 const OPTIONS = [
@@ -17,20 +18,36 @@ const QUESTIONS = [
   'A process you helped design is being scrapped. You...',
 ];
 
-export default function ReactionProfile() {
-  const { dispatch } = useAppState();
-  const [answers, setAnswers] = useState({});
-  const [result, setResult] = useState(null);
+function answersFromSnapshot(data) {
+  const a = Array.isArray(data?.answers) ? data.answers : [];
+  return Object.fromEntries(a.map((v, i) => [i, v]).filter(([i, v]) => i < QUESTIONS.length && REACTION_CODES.includes(v)));
+}
+
+export default function ReactionProfile({ topic }) {
+  const { state, dispatch } = useAppState();
+  const [snap] = useState(() => snapshotFor(state.savedPlan, topic));
+  const [answers, setAnswers] = useState(() => answersFromSnapshot(snap));
+  const [result, setResult] = useState(() => (PROFILES[snap?.profile] ? snap.profile : null));
   const [saved, setSaved] = useState(false);
   const complete = QUESTIONS.every((_, i) => answers[i]);
+  // Focus follows the swap between questions and result, so keyboard and
+  // screen reader users are not dropped back at the top of the page.
+  const resultHeading = useRef(null);
+  const firstQuestion = useRef(null);
+  const swapped = useRef(false);
+  useEffect(() => {
+    if (!swapped.current) return;
+    (result ? resultHeading : firstQuestion).current?.focus();
+  }, [result]);
+  const show = (r) => { swapped.current = true; setResult(r); };
 
   if (result) {
     const p = PROFILES[result];
     return (
-      <Card aria-live="polite">
+      <Card>
         <div className={`rounded-xl border p-5 ${p.cls}`}>
           <SectionLabel className="!text-current opacity-70">Your reaction profile</SectionLabel>
-          <p className="mt-1 text-xl font-bold">{p.title}</p>
+          <h2 ref={resultHeading} tabIndex={-1} className="mt-1 text-xl font-bold focus:outline-none">{p.title}</h2>
           <p className="mt-1 text-sm">{p.summary}</p>
         </div>
         {p.route === 'REGULATE_FIRST' && (
@@ -44,10 +61,11 @@ export default function ReactionProfile() {
         <p className="mt-1 text-sm text-slate-700">{p.action}</p>
         <div className="mt-5 flex flex-wrap items-center gap-2">
           <Button onClick={() => {
-            dispatch({ type: 'SAVE_PLAN_ITEM', item: { key: 'tool:reaction-profile', source: 'Tool · Reaction Profile', title: `Reaction profile: ${p.title}`, why: p.summary, steps: [p.action] } });
+            dispatch({ type: 'SAVE_PLAN_ITEM', item: toolPlanItem(topic, { title: `Reaction profile: ${p.title}`, why: p.summary, steps: [p.action],
+              data: { answers: QUESTIONS.map((_, i) => answers[i]), profile: result } }) });
             setSaved(true);
           }}>Save to Plan</Button>
-          <Button variant="secondary" onClick={() => { setResult(null); setAnswers({}); setSaved(false); }}>Retake</Button>
+          <Button variant="secondary" onClick={() => { setAnswers({}); setSaved(false); show(null); }}>Retake</Button>
           <SavedNote show={saved} />
         </div>
       </Card>
@@ -59,7 +77,7 @@ export default function ReactionProfile() {
       <ol className="space-y-6">
         {QUESTIONS.map((q, i) => (
           <li key={q}>
-            <p className="mb-2 text-sm font-semibold text-slate-900">{i + 1}. {q}</p>
+            <p ref={i === 0 ? firstQuestion : undefined} tabIndex={i === 0 ? -1 : undefined} className="mb-2 text-sm font-semibold text-slate-900 focus:outline-none">{i + 1}. {q}</p>
             <div className="grid gap-2 sm:grid-cols-2" role="group" aria-label={q}>
               {OPTIONS.map((o) => (
                 <button key={o.value} type="button" aria-pressed={answers[i] === o.value} onClick={() => setAnswers((a) => ({ ...a, [i]: o.value }))}
@@ -71,7 +89,7 @@ export default function ReactionProfile() {
           </li>
         ))}
       </ol>
-      <Button className="mt-6" disabled={!complete} onClick={() => setResult(scoreAnswers(Object.values(answers)))}>See my profile</Button>
+      <Button className="mt-6" disabled={!complete} onClick={() => show(scoreAnswers(Object.values(answers)))}>See my profile</Button>
     </Card>
   );
 }

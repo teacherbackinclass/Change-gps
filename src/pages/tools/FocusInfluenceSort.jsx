@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 import { useAppState } from '../../AppState.jsx';
 import { Button, Card, FOCUS, SavedNote, SectionLabel } from '../../components/ui.jsx';
 import { Field, inputCls } from './fields.jsx';
+import { snapshotFor, toolPlanItem } from '../../lib/planItems.js';
 
 const BUCKETS = [
   { id: 'CONTROL', label: 'I control', cls: 'border-teal-300 bg-teal-50 text-teal-900' },
@@ -10,13 +11,19 @@ const BUCKETS = [
   { id: 'HELP', label: 'I need help with this', cls: 'border-amber-300 bg-amber-50 text-amber-900' },
 ];
 let nextId = 1;
+const BUCKET_IDS = BUCKETS.map((b) => b.id);
+function itemsFromSnapshot(data) {
+  if (!data?.buckets) return [];
+  return BUCKET_IDS.flatMap((b) => (Array.isArray(data.buckets[b]) ? data.buckets[b] : []).map((text) => ({ id: nextId++, text: String(text), bucket: b })));
+}
 
-export default function FocusInfluenceSort() {
-  const { dispatch } = useAppState();
-  const [items, setItems] = useState([]);
+export default function FocusInfluenceSort({ topic }) {
+  const { state, dispatch } = useAppState();
+  const [snap] = useState(() => snapshotFor(state.savedPlan, topic));
+  const [items, setItems] = useState(() => itemsFromSnapshot(snap));
   const [draft, setDraft] = useState('');
-  const [action, setAction] = useState('');
-  const [need, setNeed] = useState('');
+  const [action, setAction] = useState(() => String(snap?.action ?? ''));
+  const [need, setNeed] = useState(() => String(snap?.need ?? ''));
   const [saved, setSaved] = useState(false);
   const allSorted = items.length > 0 && items.every((i) => i.bucket);
   const inBucket = (b) => items.filter((i) => i.bucket === b);
@@ -85,7 +92,8 @@ export default function FocusInfluenceSort() {
           const steps = [`Action I control: ${action.trim()}`];
           if (need.trim()) steps.push(`Help I need: ${need.trim()}`);
           BUCKETS.forEach((b) => { const xs = inBucket(b.id); if (xs.length) steps.push(`${b.label}: ${xs.map((x) => x.text).join('; ')}`); });
-          dispatch({ type: 'SAVE_PLAN_ITEM', item: { key: 'tool:focus-influence', source: 'Tool · Focus & Influence', title: action.trim(), why: 'Put energy where it moves something.', steps } });
+          const buckets = Object.fromEntries(BUCKETS.map((b) => [b.id, inBucket(b.id).map((x) => x.text)]));
+          dispatch({ type: 'SAVE_PLAN_ITEM', item: toolPlanItem(topic, { title: action.trim(), why: 'Put energy where it moves something.', steps, data: { action: action.trim(), need: need.trim(), buckets } }) });
           setSaved(true);
         }}>Save to Plan</Button>
         {!canSave && <span className="text-xs text-slate-500">Sort every item and name one action to save.</span>}
